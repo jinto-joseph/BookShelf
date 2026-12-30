@@ -46,8 +46,23 @@ if [ "$(git remote get-url --push origin)" != "$remote" ] || [ "$(git branch --s
   echo "Check that this folder is on the $branch branch of $remote." >&2
   exit 1
 fi
+github_git() {
+  git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' "$@"
+}
 if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
   git diff --cached --quiet || { echo "Review staged changes before publishing." >&2; exit 1; }
+  # A fresh ZIP can extend the exact release it was built from. If the owner
+  # has already changed the branch, let them merge from a normal checkout.
+  remote_head=$(github_git ls-remote --heads origin "refs/heads/$branch")
+  if [ -n "$remote_head" ]; then
+    github_git fetch --no-tags origin "refs/heads/$branch"
+    base=$(git rev-parse FETCH_HEAD)
+    if [ "$base" != c623f92dec96d3475820fb1da7cc5c9cbccb2580 ]; then
+      echo "GitHub already has a different revision. Use your existing jinto checkout to review and merge." >&2
+      exit 1
+    fi
+    git update-ref "refs/heads/$branch" "$base" ""
+  fi
   git add -- "$@"
   git -c user.name=Inkwood -c user.email=inkwood@users.noreply.github.com commit -m "Add Inkwood 3D bookshelf PWA"
 fi
@@ -55,8 +70,7 @@ if ! git diff --quiet HEAD || [ "$(git ls-tree -r --name-only HEAD | LC_ALL=C so
   echo "Review and commit your changes. Only the app files listed in publish.sh should be tracked." >&2
   exit 1
 fi
-git -c credential.helper= -c 'credential.https://github.com.helper=!gh auth git-credential' \
-  push -u origin "HEAD:refs/heads/$branch"
+github_git push -u origin "HEAD:refs/heads/$branch"
 
 if [ "$pages" = new ]; then
   if ! gh api --method POST "repos/$repo/pages" -f "source[branch]=$branch" -f 'source[path]=/' >/dev/null; then

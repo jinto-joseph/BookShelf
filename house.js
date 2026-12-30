@@ -18,6 +18,8 @@ let roomId='outside',world,rackPage=0,visibleRacks=[],panelCleanup=null,libraryO
 let finish=preference('finish','walnut');
 if(!Object.hasOwn(finishes,finish))finish='walnut';
 const views={third:'Third person',first:'First person',overview:'Overview'};
+const rackDesigns={arches:'Heritage arches',classic:'Classic timber',steel:'Steel & light'};
+let rackModel=setting('rackModel',rackDesigns);
 const layouts={stacks:'Grand stacks',gallery:'Gallery',chevron:'Chevron'};
 const facades={terracotta:'Terracotta',coast:'Coastal',pine:'Pine'};
 const times={day:'Daylight',dusk:'Sunset',night:'Moonlight'};
@@ -28,13 +30,15 @@ function setting(key,values){
 let cameraMode=setting('camera',views),layout=setting('layout',layouts),
   day=setting('day',times),facade=setting('facade',facades);
 const rackCount=10;
-function changeCamera(){
-  cameraMode=Object.keys(views)[(Object.keys(views).indexOf(cameraMode)+1)%3];
+function changeCamera(next){
+  cameraMode=typeof next==='string'&&Object.hasOwn(views,next)?next:Object.keys(views)[(Object.keys(views).indexOf(cameraMode)+1)%3];
   remember('camera',cameraMode);world.setView(cameraMode);syncCamera();
 }
 function syncCamera(){
   home.dataset.camera=cameraMode;
   $('#cameraMode').hidden=false;
+  $('#freeLook').hidden=mobileControls||cameraMode==='overview'||!$('#world').requestPointerLock;
+  if(cameraMode==='overview'&&document.pointerLockElement)document.exitPointerLock();
   $('#cameraMode').textContent=views[cameraMode];
   $('#hint').textContent=mobileControls?'Hold arrows to walk · Drag to look · Pinch to zoom · Tap objects':'WASD / arrows to walk · Drag or I J K L to look · V camera · E interact · F next · R use · Q return';
 }
@@ -45,9 +49,9 @@ function decorate(){
   popup(inLibrary?'Design the library':'House & garden',
     (inLibrary?'<div class="samples">'+Object.entries(finishes).map(([key,v])=>
       `<button data-style="${key}" aria-pressed="${key===finish}"><span style="--sample:#${v.wood.toString(16)};--inner:#${v.back.toString(16)}"></span>${v.name}</button>`).join('')+'</div>'+
-      row('layout','Aisle layout',layouts,layout):row('facade','Exterior',facades,facade))+
+      row('rackModel','Rack construction',rackDesigns,rackModel)+row('layout','Aisle layout',layouts,layout):row('facade','Exterior',facades,facade))+
     row('day','Lighting',times,day)+'<button id="applyDecor" class="save">Apply design</button>','decor');
-  const next={style:finish,day,layout,facade};
+  const next={style:finish,day,layout,facade,rackModel};
   for(const key of Object.keys(next)){
     const list=panel.querySelectorAll('[data-'+key+']');
     list.forEach(btn=>btn.onclick=()=>{
@@ -56,10 +60,46 @@ function decorate(){
   }
   $('#applyDecor').onclick=()=>{
     const rebuild=layout!==next.layout;
-    ({style:finish,day,layout,facade}=next);
-    for(const [key,value] of Object.entries({finish,day,layout,facade}))remember(key,value);
+    ({style:finish,day,layout,facade,rackModel}=next);
+    for(const [key,value] of Object.entries({finish,day,layout,facade,rackModel}))remember(key,value);
     showRoom(roomId,!rebuild);
   };
+}
+function findInRoom(){
+  if(!window.libraryReady)return;
+  const racks=genreRacks();
+  popup('Library information desk',`<label>Find a title, author or genre
+    <input type="search" id="findTitle" autocomplete="off" placeholder="Search my collection"></label>
+    <p class="fine">Choose a title to walk to its shelf. Look for the gold frame and select Take.</p>
+    <div id="finderMatches" aria-live="polite"></div>`,'finder');
+  const input=$('#findTitle'),results=$('#finderMatches');
+  const options=state.books.map(book=>({
+    book,terms:normalizeBookText([book.title,book.author,book.genre].join(' '))
+  })).sort((a,b)=>a.book.title.localeCompare(b.book.title));
+  function list(){
+    const terms=normalizeBookText(input.value).split(' ');
+    const matches=options.filter(item=>terms.every(word=>item.terms.includes(word)));
+    results.innerHTML=matches.map(({book})=>
+      `<button data-find="${book.index}"><strong>${esc(book.title)}</strong>
+       <small>${esc(book.author)} · ${esc(tags(book.genre).join(' · '))}</small></button>`).join('')||'<p>No matches in this library.</p>';
+  }
+  input.oninput=list;
+  results.onclick=e=>{
+    const id=e.target.closest('[data-find]')?.dataset.find;
+    if(id===undefined)return;
+    const b=state.books.find(book=>book.index===Number(id));
+    if(!b)return;
+    dismiss();
+    if(!world)return detail(b);
+    if(world.item==='book'+id){openBook(b);return;}
+    if(!visibleRacks.some(r=>r.books.slice(0,52).includes(b))){
+      const slot=racks.findIndex(r=>r.books.slice(0,52).includes(b));
+      if(slot<0)return detail(b);
+      rackPage=Math.floor(slot/rackCount);showRoom('library');
+    }
+    if(!world.locate(b))detail(b);
+  };
+  list();input.focus();
 }
 function diary(){
   popup('Upstairs diary','<p>A note for this device, outside the library lock.</p><textarea id="diaryText" rows="10" aria-label="Diary entry"></textarea><button id="saveDiary" class="save">Save note</button>');
@@ -168,7 +208,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
   if(panel.open)dismiss();
   const changed=roomId!==id;
   roomId=id;
-  if(changed&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  if(changed&&!arrival&&!world?.doorway&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
     $('#stageArea').animate?.([{opacity:.25},{opacity:1}],{duration:280,easing:'ease-out'});
   }
   const outside=id==='outside',library=id==='library';
@@ -193,7 +233,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
     music:[['listen','My music'],['piano','Play piano'],['sketch','Sketchbook']],
     family:[['notes','Family journal']],
     tech:[['code','Code lab'],['tasks','Study board']],
-    library:[['all','All books'],['ebooks','E-books & search'],['design','Library design'],['faces','Face unlock']]
+    library:[['locator','Find a book'],['all','All books'],['ebooks','E-books & search'],['design','Library design'],['faces','Face unlock']]
   };
   let extras='';
   if(library){
@@ -220,7 +260,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
     $('#hint').textContent='Still view · Use the buttons below to explore.';
   }else{
     syncCamera();
-    const labels=world.show(id,{racks:visibleRacks,style,avatar:player,mode:cameraMode,layout,day,facade,arrival,
+    const labels=world.show(id,{racks:visibleRacks,style,avatar:player,mode:cameraMode,layout,day,facade,rackModel,arrival,
       position:keepPlayer?world.position:null,held:keepPlayer?world.item:null});
     for(const label of labels){
       const btn=document.createElement('button');
@@ -235,6 +275,11 @@ function activate(action){
   if(!action)return;
   if(world&&gameAction(action))return;
   if(action==='camera')return changeCamera();
+  if(['first','third','overview'].includes(action))return changeCamera(action);
+  if(action==='fire'||action==='fountain'){
+    const name=action==='fire'?'Fireplace':'Fountain';
+    toast(name+(world.toggleFixture(action)?' on':' off'));return;
+  }
   if(action==='climb')return showRoom('loft',false,'up');
   if(action==='descend')return showRoom('hall',false,'down');
   if(action==='exit')return showRoom(roomId==='hall'?'outside':'hall');
@@ -252,6 +297,7 @@ function activate(action){
   if(action==='piano')return piano();
   if(action==='sketch')return sketchbook();
   if(!window.libraryReady)return;
+  if(action==='locator')return findInRoom();
   if(action==='all')return openShelves();
   if(action==='faces')return openGate(true);
   if(action==='design')return decorate();
@@ -262,7 +308,18 @@ function activate(action){
     if(b)detail(b);
   }
 }
-$('#cameraMode').onclick=changeCamera;
+$('#cameraMode').onclick=()=>changeCamera();
+$('#freeLook').onclick=async()=>{
+  try{await $('#world').requestPointerLock();}
+  catch{toast('Mouse look unavailable. Drag the view to look around.');}
+};
+document.addEventListener('pointerlockchange',()=>{
+  const active=document.pointerLockElement===$('#world');
+  $('#aim').hidden=!active;
+  home.dataset.mouse=active?'locked':'free';
+  if(active)$('#hint').textContent='Move the mouse to look · Click to interact · Esc releases the mouse';
+  else if(world)syncCamera();
+});
 $('#roomMenu').innerHTML=Object.entries(rooms).map(([id,name])=>`<button data-room="${id}">${name}</button>`).join('')+'<button data-decor="1">Design & lighting</button>';
 $('#roomMenu').onclick=e=>{
   if(e.target.dataset.room)showRoom(e.target.dataset.room);

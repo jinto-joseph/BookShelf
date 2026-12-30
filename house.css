@@ -219,3 +219,11 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
   .touchMode #lens button{width:34px}
   #home[data-room="outside"] #roomTools button{min-width:0;font-size:14px;padding:11px 15px}
 }
+
+#panel.finder #finderMatches{display:grid;gap:6px;max-height:51dvh;overflow:auto;margin-top:16px}
+#panel.finder #finderMatches button{display:grid;gap:4px;text-align:left;padding:12px 16px;overflow-wrap:anywhere}
+#panel.finder #finderMatches small{color:#d8d3df}
+#panel.finder #finderMatches button:hover{background:#534863}
+#freeLook{position:absolute;top:12px;right:3vw;min-height:43px;border-radius:15px;background:#171928e6;border:1px solid #efd09b77;padding:8px 14px;color:#ffdfa5;font-size:14px}
+#aim{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #1118,0 0 4px #0008}
+#home[data-mouse=locked] :is(#freeLook,#lens,#cameraMode,#waypoints){visibility:hidden}

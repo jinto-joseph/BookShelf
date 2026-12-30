@@ -15,7 +15,7 @@ function mock(s){
 }
 const document={body:mock('body'),documentElement:mock('html'),getElementById:mock,querySelector:mock,querySelectorAll:()=>[],createElement:s=>mock(s+Math.random()),addEventListener(){}};
 const window={crypto,scrollTo(){},addEventListener:(k,cb)=>events[k]=cb};
-let frame,scene,cam,time=0;
+let frame,scene,cam,time=0,portalFrames=0;
 const context=vm.createContext({
   window,document,crypto,TextEncoder,URLSearchParams,assert,console,Image:class{set src(v){this.onerror?.();}},navigator:{onLine:false,maxTouchPoints:process.env.TOUCH_TEST?5:0,userAgent:process.env.TOUCH_TEST||'desktop'},devicePixelRatio:1,
   localStorage:{getItem:()=>null,setItem(){}},setInterval(){},setTimeout(){},clearTimeout(){},requestAnimationFrame:f=>frame=f,
@@ -29,8 +29,12 @@ for(const [,name] of file('index.html').matchAll(/<script src="([^"]+)"/g)){
   if(name==='three.min.js'){
     // Keep Three.js scene graph, camera, geometry and raycasting. Mock only the GPU.
     context.THREE={...context.THREE,WebGLRenderer:class{
-      shadowMap={};setSize(){}setPixelRatio(){}
-      render(s,c){scene=s;cam=c;s.updateMatrixWorld(true);}
+      shadowMap={};setRenderTarget(t){this.target=t;}setSize(){}setPixelRatio(){}
+      render(s,c){
+        if(this.target){assert(c.projectionMatrix.elements.every(Number.isFinite));portalFrames++;}
+        else {scene=s;cam=c;}
+        s.updateMatrixWorld(true);
+      }
     }};
   }
 }
@@ -63,6 +67,21 @@ function inspect(id){
   const surface=mock('#world');
   const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:230});
   assert(cam.isPerspectiveCamera);
+  const key=code=>events.keydown({code,preventDefault(){}});
+  key('Digit1');tick();assert.equal(run('cameraMode'),'first');
+  key('KeyW');
+  for(let i=0;i<77;i++)tick();
+  assert.equal(run('world.doorway'),'enter');
+  assert(portalFrames>1);
+  for(let i=0;i<19;i++)tick();
+  events.keyup({code:'KeyW'});
+  assert.equal(run('roomId'),'hall');
+  assert(run('world.position.z')<2.6);
+  run("showRoom('outside')");
+  key('Digit2');tick();
+  assert.equal(run('cameraMode'),'third');
+  assert.equal(run("world.toggleFixture('fountain')"),false);
+  assert.equal(run("world.toggleFixture('fountain')"),true);
   const change=()=>{events.keydown({code:'KeyV',preventDefault(){}});tick();};
   change();assert.equal(run('cameraMode'),'first');
   assert.equal(cam.position.z,run('world.position.z'));
@@ -117,6 +136,7 @@ function inspect(id){
   for(let i=0;i<190;i++){tick();maxY=Math.max(maxY,run('world.position.y'));}
   assert(maxY>4);assert.equal(run('roomId'),'loft');
   assert(inspect('loft').has('stars'));
+  assert.equal(run('world.doorway'),undefined);
   run("activate('stars')");
   assert(mock('#skyMap').innerHTML.includes('Big Dipper'));
   run("dismiss();activate('diary');dismiss()");
@@ -214,12 +234,24 @@ function inspect(id){
   assert.equal(run('visibleRacks.length'),10);
   change();change();
   assert.equal(run('cameraMode'),'first');
+  run("activate('locator')");
+  mock('#findTitle').value='moondust';
+  mock('#findTitle').oninput();
+  assert(mock('#finderMatches').innerHTML.includes('Moondust'));
+  const wanted=run("state.books.find(b=>b.title==='Moondust').index");
+  mock('#finderMatches').onclick({target:{closest(){return {dataset:{find:String(wanted)}};}}});
+  for(let i=0;i<280;i++)tick();
+  assert.equal(run('world.focus'),'book'+wanted);
+  key('KeyE');tick();
+  assert.equal(run('world.item'),'book'+wanted);
+  key('KeyQ');for(let i=0;i<90;i++)tick();
+  assert(!run('world.item'));
   for(const layout of ['gallery','chevron']){
-    run("layout='"+layout+"';showRoom('library')");tick();
+    run("layout='"+layout+"';rackModel=layout==='gallery'?'classic':'steel';showRoom('library')");tick();
     // Look at the nearest left-hand shelf. This uses the same projection as pointer picking.
     const books=[];
     scene.traverse(o=>{
-      if(o.material?.map&&o.userData.action?.startsWith('book')&&o.rotation.y>0&&o.position.z>2)books.push(o);
+      if(o.material?.map&&o.userData.action?.startsWith('book')&&o.rotation.y>0&&o.rotation.y<Math.PI&&o.position.z>2)books.push(o);
     });
     assert(books.length);
     const cover=books[0],pos=cover.position,player=run('world.position');
@@ -251,7 +283,9 @@ function inspect(id){
   assert(mock('#panel').innerHTML.includes('Record player'));
   mock('#player').pause=()=>{};context.URL=URL;
   run("showRoom('family')");
-  assert(inspect('family').has('notes'));
+  const lounge=inspect('family');
+  assert(lounge.has('notes')&&lounge.has('fire'));
+  assert.equal(run("world.toggleFixture('fire')"),false);
   run("activate('album');activate('use')");
   assert(mock('#panel').innerHTML.includes('Family journal'));
   run("showRoom('tech')");
@@ -261,5 +295,5 @@ function inspect(id){
   run("dismiss();showRoom('library')");
   assert(!window.libraryReady);
   assert(mock('#panel').open);
-  console.log('Passed cameras, staircase, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
+  console.log('Passed cameras, doorway projection, staircase, information desk, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
 })().catch(err=>{console.error(err);process.exitCode=1;});
