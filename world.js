@@ -741,6 +741,25 @@ function createWorld(canvas,activate,onFocus,sharedRenderer=null){
       }
     }
   }
+  function scriptureTable(){
+    const x=-3.14,z=6.52;
+    const stand=group(root,x,0,z,'bible');
+    table(stand,0,0,2.12,1.24,1.02,style.wood);
+    block(x,z,2.12,1.24);
+    box(stand,style.rug,0,1.035,0,1.69,.032,1.19);
+    const volume=group(stand,0,1.23,0);volume.rotation.x=.22;
+    box(volume,0x492436,0,0,0,1.47,.115,.94);
+    for(const side of [-1,1]){
+      const leaf=group(volume,side*.338,.108,0);
+      leaf.rotation.z=side*.093;
+      box(leaf,0xffefd0,0,0,0,.67,.122,.87);
+      for(let j=0;j<8;j++)box(leaf,0xb18e64,0,.066,j*.08-.28,j===7?.26:.49,.009,.016);
+    }
+    box(volume,0xa32931,0,.15,.11,.052,.02,1.18);
+    box(stand,brass,0,.64,.46,.085,.51,.062);
+    box(stand,brass,0,.71,.46,.34,.08,.062);
+    label('Holy Bible',x,2.1,z,'bible');
+  }
   function readingGallery(){
     gallery=group(root);
     const H=deckHeight,rail=style.trim;
@@ -854,6 +873,7 @@ function createWorld(canvas,activate,onFocus,sharedRenderer=null){
     roomBase(style.wall,style.wall,style.rug);
     const woodTone=style.wood;
     informationDesk();
+    scriptureTable();
     readingGallery();
     rug(0,0,2.56,14.76,style.rug);
     for(const s of [-1,1]){

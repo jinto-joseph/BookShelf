@@ -213,7 +213,10 @@ function inspect(id){
   await run('enterLibrary()');
   assert.equal(run('roomId'),'library');
   const actions=inspect('library');
-  assert(actions.has('rack0')&&actions.has('ebooks'));
+  assert(actions.has('rack0')&&actions.has('ebooks')&&actions.has('bible'));
+  run("activate('advice')");
+  assert(mock('#panel').innerHTML.includes('readPrompt'));
+  run('dismiss()');
   assert([...actions].some(a=>a?.startsWith('book')));
   assert.equal(run('genreRacks().length>3'),true);
   let target;
@@ -330,7 +333,12 @@ function inspect(id){
     assert(!run('world.upstairs'));
     key('Digit1');
   }
-  run("layout='stacks';showRoom('library');activate('design')");
+  run("layout='stacks';showRoom('library');world.approach('bible')");
+  Object.assign(context,{AbortController,fetch:async()=>{throw Error('offline');}});
+  for(let i=0;i<180;i++)tick();
+  assert(mock('#panel').innerHTML.includes('scriptPages'));
+  assert(run('world.position.x< -1.4 && world.position.z>5'));
+  run("dismiss();showRoom('library');activate('design')");
   assert(mock('#panel').innerHTML.includes('Grand stacks'));
   run("dismiss();activate('pet')");
   press('KeyS');

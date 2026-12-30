@@ -4,9 +4,21 @@ Run `./start.sh` from this folder with Python 3 installed, then open [Bookshelf]
 
 For a phone, serve the contents of this folder from a static HTTPS host. Open the HTTPS address on the phone, check **More** for offline readiness, then use the browser's install option or Share → Add to Home Screen. Opening index.html as a file only provides a preview. The launcher serves the computer locally.
 
+## Next read
+
+Unlock the library, choose **Next read** and describe what you want in English. Try “My internship starts in January. I want to improve communication skills and unwind with a novel after work.” Click **Internship + novels** for a ready-made example. You can open a record, follow **Walk to rack** in 3D, or choose **Read e-book** for an imported copy.
+
+The adviser runs locally using topic and keyword matching. It looks for different goals in the same request and takes reading progress, ratings and favorites into account. It only suggests titles in this library and files imported on this device. Include the wishlist with the checkbox. Say “reread” to include finished books. For PDF files, it uses the filename, linked record and any topics you add under **E-books → My e-books → Topics**. For text imports it also checks the first 4 KB. The adviser does not upload prompts or file contents. The app's usual cover lookups may still run.
+
+## Bible table
+
+Choose **Bible** in the unlocked library, or walk to the open book on the table near the entrance. Select a translation, book and chapter, then choose **Go**. Use the arrows, **Prev** and **Next**, or a horizontal swipe. The reader shows one page on small screens and two on wider ones. It reflows text with **A−** and **A+** and respects reduced motion. Your current page is saved automatically. **Bookmark** saves a separate place you can revisit with the reference button.
+
+The 66-book reader opens chapters on demand from [Bible API](https://bible-api.com/), in the [World English Bible](https://bible-api.com/data/web) or [King James Version](https://bible-api.com/data/kjv). A new chapter requires internet access. Previously opened chapters are available offline while the browser retains its cache. Chapter requests include the translation, book and chapter. The reading position, bookmark and text size stay on the device.
+
 ## Publish to GitHub Pages
 
-With Git and [GitHub CLI](https://cli.github.com/) installed, open this folder in a terminal and run `sh publish.sh`. Use the owner account for [jinto-joseph/BookShelf](https://github.com/jinto-joseph/BookShelf). If the wrong account is active, use `gh auth switch` or `gh auth login`. The script pushes the committed app to the `jinto` branch and requests Pages from its root. It does not force a push or replace a different Pages configuration. Use the same folder for later updates and commit your changes before publishing again. A new ZIP extraction can also update the c623f92 or 082e02d release. The script stops if the remote already has a different commit.
+With Git and [GitHub CLI](https://cli.github.com/) installed, open this folder in a terminal and run `sh publish.sh`. Use the owner account for [jinto-joseph/BookShelf](https://github.com/jinto-joseph/BookShelf). If the wrong account is active, use `gh auth switch` or `gh auth login`. The script pushes the committed app to the `jinto` branch and requests Pages from its root. It does not force a push or replace a different Pages configuration. Use the same folder for later updates and commit your changes before publishing again. A new ZIP extraction can also update the c623f92, 082e02d or ac2d98d release. The script stops if the remote already has a different commit.
 
 Check [Pages settings](https://github.com/jinto-joseph/BookShelf/settings/pages) for build status. If GitHub requires manual setup, select **Deploy from a branch → jinto → / (root)** and save. After the build succeeds, the expected site address is [jinto-joseph.github.io/BookShelf](https://jinto-joseph.github.io/BookShelf/).
 
@@ -83,4 +95,4 @@ Published artwork loads from publisher, bookseller and catalog image servers. Im
 
 ## Maintenance
 
-Run `node test.cjs` and `node house-test.cjs` for library, geometry, interaction and access-flow simulations. The house test uses the bundled Three.js 0.183.2 engine with a mock GPU renderer. Run `SOFTWARE_TEST=1 node house-test.cjs` to draw pixels with the software renderer or set `TOUCH_TEST=Android` or `TOUCH_TEST=iPad` to test touch controls. See [Three.js license](THREE-LICENSE.txt). Change the cache version in sw.js with each release to refresh the offline files. Close all open app tabs after an update.
+Run `node test.cjs`, `node reading-test.cjs` and `node house-test.cjs` for library, geometry, interaction and access-flow simulations. The house test uses the bundled Three.js 0.183.2 engine with a mock GPU renderer. Run `SOFTWARE_TEST=1 node house-test.cjs` to draw pixels with the software renderer or set `TOUCH_TEST=Android` or `TOUCH_TEST=iPad` to test touch controls. See [Three.js license](THREE-LICENSE.txt). Change the cache version in sw.js with each release to refresh the offline files. Close all open app tabs after an update.

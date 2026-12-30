@@ -15,9 +15,10 @@ function digitalDesk(){
   if(!window.libraryReady)return;
   popup('Library computer',`
     <div class="computer">
-      <div class="deskTabs"><button id="localDocs">My e-books</button><button id="onlineDocs">Find books & PDFs</button></div>
+      <div class="deskTabs"><button id="localDocs">My e-books</button><button id="onlineDocs">Find books & PDFs</button><button id="deskAdvice">Next read</button></div>
       <div id="desktop"></div>
     </div><div class="computerFoot"></div>`,'terminal');
+  $('#deskAdvice').onclick=()=>readingAdviser();
   $('#localDocs').onclick=localDocs;
   $('#onlineDocs').onclick=onlineDocs;
   localDocs();
@@ -52,17 +53,18 @@ async function localDocs(){
   try{
     const files=await ebookStore();
     if(!screen.isConnected)return;
-    list.innerHTML=files.map((item,i)=>`<div class="docRow"><button data-read="${i}">${esc(item.name)}</button><button data-forget="${i}" aria-label="Remove ${esc(item.name)}">×</button></div>`).join('')||'<p>Import an e-book or search the online catalog.</p>';
+    list.innerHTML=files.map((item,i)=>`<div class="docRow"><button data-read="${i}">${esc(item.name)}</button><button data-topics="${i}" title="${esc(item.topics||'Add topics for recommendations')}">Topics</button><button data-forget="${i}" aria-label="Remove ${esc(item.name)}">×</button></div>`).join('')||'<p>Import an e-book or search the online catalog.</p>';
     list.onclick=async e=>{
-      const {read,forget}=e.target.dataset;
-      if(read!==undefined){
-        const file=files[Number(read)];
-        const url=URL.createObjectURL(file.blob);
-        if(file.text){
-          const text=await file.blob.text();
-          if(!screen.isConnected){URL.revokeObjectURL(url);return;}
-          reader(file.name,url,text);
-        }else reader(file.name,url);
+      const {read,forget,topics}=e.target.dataset;
+      if(read!==undefined)readLocalFile(files[Number(read)],screen);
+      if(topics!==undefined){
+        const file=files[Number(topics)];
+        const notes=prompt('What is this e-book about? Add topics such as communication, Python or a cozy novel.',file.topics||'');
+        if(notes===null)return;
+        try{
+          await ebookStore('readwrite',store=>store.put({...file,topics:notes.trim().slice(0,500)}));
+          if(screen.isConnected)localDocs();
+        }catch{alert('Unable to save e-book topics.');}
       }
       if(forget!==undefined&&confirm('Remove this copy from the device?')){
         try{await ebookStore('readwrite',s=>s.delete(files[Number(forget)].id));if(screen.isConnected)localDocs();}
@@ -70,6 +72,12 @@ async function localDocs(){
       }
     };
   }catch{list.textContent='Local e-books require browser storage.';}
+}
+async function readLocalFile(file,origin,back=digitalDesk){
+  try{
+    const text=file.text?await file.blob.text():undefined;
+    if(origin.isConnected&&window.libraryReady)reader(file.name,URL.createObjectURL(file.blob),text,back);
+  }catch{if(origin.isConnected)alert('This e-book could not be opened. Try importing it again.');}
 }
 function reader(name,url,text,back=digitalDesk,pdfURL=''){
   if(!window.libraryReady)return;

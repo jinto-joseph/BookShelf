@@ -1,0 +1,66 @@
+.returnBar{flex-wrap:wrap}
+#shelvesUI .returnBar button{margin:0}
+#shelvesUI #lockNow{margin-left:auto}
+#panel.adviser{width:min(94vw,650px);background:linear-gradient(145deg,#233c39,#212330 270px)}
+#readPrompt{margin:12px 0 5px;line-height:1.5;resize:vertical}
+.ideaRow,.adviceGo,.bibleBar,.bibleNav,#passageForm{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#panel.adviser .ideaRow button,#panel.scripture .bibleBar button{font-size:13px;padding:8px 11px}
+#panel.adviser [data-idea]{border-radius:24px;background:#334c49;color:#dbffed}
+.adviceGo,.bibleNav{margin:14px 0;justify-content:space-between}
+.adviceSummary{font:22px Georgia,serif;color:#ffdc9a;margin:18px 0 9px}
+.adviceSummary small,.pick small:first-child{display:block;color:#9adaa9;font:600 12px system-ui}
+.adviceSummary small{margin-top:6px}
+.pick{display:grid;grid-template-columns:76px 1fr;gap:17px;border-top:1px solid #ffffff20;padding:16px 0;overflow-wrap:anywhere}
+.pickArt{position:relative;align-self:start;aspect-ratio:2/3;container-type:inline-size;background:var(--paper,#2a6966);display:grid;place-items:center;font:bold 16px Georgia;color:#f6e4b7;border-radius:3px;box-shadow:4px 5px 6px #0005}
+.pickArt .photo{position:absolute;inset:0}
+.pick h3{font:20px/1.25 Georgia,serif;margin:4px 0}
+#panel .pick p{font-size:14px;margin:6px 0 10px}
+#panel .pick button:first-child{background:#365953;color:#d6ffef}
+#panel .docRow button:first-child{min-width:0;flex:1;text-align:left}
+#panel .docRow button:not(:first-child){align-self:center;flex:none}
+#panel.scripture{width:min(97vw,1090px);max-height:97dvh;background:radial-gradient(ellipse at 50% 80%,#473934,#1d222d 78%);padding:15px 22px}
+#panel.scripture .sheetHead{margin:0 0 8px}
+#passageForm select{width:auto;margin:0;background:#121820;border-color:#ffffff29;flex:1}
+#passageForm #scriptChapter{max-width:90px;min-width:72px}
+#panel.scripture button{padding:9px 12px;min-height:36px}
+#panel.scripture button:disabled{opacity:.44}
+.bibleBar{margin:9px 0}
+#panel.scripture #readMark{background:#30504d;color:#ccf9e5}
+#scriptStatus{font-size:14px;color:#ffca8f}
+#scriptStatus:not(:empty){padding-bottom:8px}
+#binding{--columns:1;--type:18px;position:relative;border:7px solid #623a29;border-radius:10px;height:clamp(295px,calc(94dvh - 247px),720px);background:#ede0be;box-shadow:0 4px 0 #9e886c,0 6px 0 #dac5a3,0 10px 0 #502b1e,0 21px 32px #0006;touch-action:pan-y;user-select:none}
+#scriptPages{display:flex;position:absolute;inset:0;perspective:1600px;overflow:clip}
+.scriptLeaf{position:relative;width:calc(100% / var(--columns));height:100%;background:linear-gradient(95deg,#e6d4b0,#fff7e3 12%,#fff9ea 82%,#f4e6c9);color:#39281f;font:var(--type)/1.55 Georgia,'Times New Roman',serif}
+#binding[data-columns="2"] #scriptPages>.scriptLeaf:first-child{background:linear-gradient(92deg,#ecdcbf,#fff9ea 15%,#fff5de 88%,#c8af85)}
+.scriptText{position:absolute;inset:43px clamp(15px,3vw,34px) 35px;overflow:hidden;overflow-wrap:anywhere}
+.scriptText sup{font:bold .61em system-ui;color:#9c422e;vertical-align:.56em;line-height:0}
+.leafTitle,.folio{position:absolute;left:6%;right:6%;font:600 12px system-ui;letter-spacing:.1em;color:#94603e}
+.leafTitle{top:13px;border-bottom:1px solid #965c3a4a;padding-bottom:6px;text-transform:uppercase}
+.leafTitle span{float:right}
+.folio{text-align:center;bottom:10px}
+.endLeaf{display:grid;place-items:center;font-size:42px;color:#bd9968}
+.measureLeaf{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+.turningLeaf{position:absolute;top:0;height:100%;width:calc(100% / var(--columns));transform-style:preserve-3d;box-shadow:0 0 25px #14090059}
+.turningLeaf.forward{right:0;transform-origin:left center}
+.turningLeaf.backward{left:0;transform-origin:right center}
+.turningLeaf .scriptLeaf{position:absolute;inset:0;width:100%;backface-visibility:hidden}
+.turningLeaf .scriptLeaf:last-child{transform:rotateY(180deg)}
+.bibleNav{margin:20px 0 2px;flex-wrap:nowrap;font-size:14px;color:#f9dfb5;text-align:center}
+.bibleNav button{white-space:nowrap}
+.bibleFoot{text-align:center;color:#c0b8b4;font-size:12px}
+.bibleFoot a{color:#e6bd82}
+@media(max-width:610px){
+  #panel.scripture{padding:10px}
+  #panel.scripture .sheetHead h2{font-size:22px}
+  #passageForm{display:grid;grid-template-columns:minmax(0,1fr) 76px auto;gap:5px}
+  #passageForm #translation{grid-column:1/-1}
+  #passageForm select{padding:7px}
+  #binding{height:clamp(305px,calc(96dvh - 280px),680px);border-width:4px}
+  .bibleNav{font-size:12px}
+  .pick{grid-template-columns:52px 1fr;gap:12px}
+  .ideaRow,.bibleBar{gap:5px}
+  #panel .docRow{gap:3px}
+}
+.wishOption{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:13px}
+.wishOption input{margin:0;accent-color:#ffcf88}
+#passageForm .save,.adviceGo .save{width:auto}

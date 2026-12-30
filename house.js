@@ -85,11 +85,11 @@ function readingDesk(){
 }
 function findInRoom(){
   if(!window.libraryReady)return;
-  const racks=genreRacks();
   popup('Library information desk',`<label>Find a title, author or genre
     <input type="search" id="findTitle" autocomplete="off" placeholder="Search my collection"></label>
     <p class="fine">Choose a title to walk to its shelf. Look for the gold frame and select Take.</p>
-    <div id="finderMatches" aria-live="polite"></div>`,'finder');
+    <button id="askDesk">Recommend my next read</button><div id="finderMatches" aria-live="polite"></div>`,'finder');
+  $('#askDesk').onclick=()=>readingAdviser();
   const input=$('#findTitle'),results=$('#finderMatches');
   const options=state.books.map(book=>({
     book,terms:normalizeBookText([book.title,book.author,book.genre].join(' '))
@@ -106,18 +106,21 @@ function findInRoom(){
     const id=e.target.closest('[data-find]')?.dataset.find;
     if(id===undefined)return;
     const b=state.books.find(book=>book.index===Number(id));
-    if(!b)return;
-    dismiss();
-    if(!world)return detail(b);
-    if(world.item==='book'+id){openBook(b);return;}
-    if(!visibleRacks.some(r=>r.books.slice(0,52).includes(b))){
-      const slot=racks.findIndex(r=>r.books.slice(0,52).includes(b));
-      if(slot<0)return detail(b);
-      rackPage=Math.floor(slot/rackCount);showRoom('library');
-    }
-    if(!world.locate(b))detail(b);
+    if(b)walkToTitle(b);
   };
   list();input.focus();
+}
+function walkToTitle(b){
+  if(!window.libraryReady)return;
+  dismiss();
+  if(!world)return detail(b);
+  if(world.item==='book'+b.index){openBook(b);return;}
+  if(!visibleRacks.some(r=>r.books.slice(0,52).includes(b))){
+    const slot=genreRacks().findIndex(r=>r.books.slice(0,52).includes(b));
+    if(slot<0)return detail(b);
+    rackPage=Math.floor(slot/rackCount);showRoom('library');
+  }
+  if(!world.locate(b))detail(b);
 }
 function diary(){
   popup('Upstairs diary','<p>A note for this device, outside the library lock.</p><textarea id="diaryText" rows="10" aria-label="Diary entry"></textarea><button id="saveDiary" class="save">Save note</button>');
@@ -252,7 +255,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
     music:[['listen','My music'],['piano','Play piano'],['sketch','Sketchbook']],
     family:[['notes','Family journal']],
     tech:[['code','Code lab'],['tasks','Study board']],
-    library:[['locator','Find a book'],['all','All books'],['ebooks','E-books & search'],['design','Library design'],['faces','Face unlock']]
+    library:[['advice','Next read'],['bible','Bible'],['locator','Find a book'],['all','All books'],['ebooks','E-books & search'],['design','Library design'],['faces','Face unlock']]
   };
   let extras='';
   if(library){
@@ -264,7 +267,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
       <button id="next" aria-label="Next racks" ${count<2?'disabled':''}>›</button>
     </div>`;
   }
-  tools.innerHTML=extras+actions[id].map(([a,name],i)=>roomButton(a,name,!i)).join('');
+  tools.innerHTML=actions[id].map(([a,name],i)=>roomButton(a,name,!i)+(library&&i===1?extras:'')).join('');
   if(library){
     $('#previous').onclick=()=>{rackPage=(rackPage+count-1)%count;showRoom(id);};
     $('#next').onclick=()=>{rackPage=(rackPage+1)%count;showRoom(id);};
@@ -328,6 +331,8 @@ function activate(action){
   if(!window.libraryReady)return;
   if(action==='lift'&&world)return world.approach('lift');
   if(action==='readingDesk')return readingDesk();
+  if(action==='advice')return readingAdviser();
+  if(action==='bible')return bibleReader();
   if(action==='locator')return findInRoom();
   if(action==='all')return openShelves();
   if(action==='faces')return openGate(true);
@@ -377,6 +382,8 @@ $('#goBack').onclick=()=>showRoom(roomId==='bedroom'?'loft':roomId==='hall'?'out
 $('#outside').onclick=()=>showRoom('outside');
 $('#lockNow').onclick=()=>showRoom('hall');
 $('#toRacks').onclick=()=>showRoom('library');
+$('#shelfAdvice').onclick=()=>activate('advice');
+$('#shelfBible').onclick=()=>activate('bible');
 $('#openDigital').onclick=()=>activate('ebooks');
 $('#roomTools').onclick=e=>{
   const action=e.target.dataset.walk;

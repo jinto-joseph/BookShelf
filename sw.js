@@ -1,6 +1,6 @@
 const prefix='bookshelf-'+self.registration.scope+'-';
-const version=prefix+'8';
-const files=['./rooms.png','./house.css','./three.min.js','./canvas-renderer.js','./world.js','./game.js','./unlock.js','./desk.js','./house.js','./face-engine.html','./face-engine.js','./','./index.html','./style.css','./books.js','./app.js','./model.js','./editions.js','./metadata.js','./covers.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const version=prefix+'9';
+const files=['./adviser.js','./bible.js','./reading.css','./rooms.png','./house.css','./three.min.js','./canvas-renderer.js','./world.js','./game.js','./unlock.js','./desk.js','./house.js','./face-engine.html','./face-engine.js','./','./index.html','./style.css','./books.js','./app.js','./model.js','./editions.js','./metadata.js','./covers.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(version).then(cache=>cache.addAll(files)));
 });
