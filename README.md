@@ -6,7 +6,7 @@ For a phone, serve the contents of this folder from a static HTTPS host. Open th
 
 ## Publish to GitHub Pages
 
-With Git and [GitHub CLI](https://cli.github.com/) installed, open this folder in a terminal and run `sh publish.sh`. Use the owner account for [jinto-joseph/BookShelf](https://github.com/jinto-joseph/BookShelf). If the wrong account is active, use `gh auth switch` or `gh auth login`. The script pushes the committed app to the `jinto` branch and requests Pages from its root. It does not force a push or replace a different Pages configuration. Use the same folder for later updates and commit your changes before publishing again. A new ZIP extraction can also update the original c623f92 release. The script stops if the remote already has a different commit.
+With Git and [GitHub CLI](https://cli.github.com/) installed, open this folder in a terminal and run `sh publish.sh`. Use the owner account for [jinto-joseph/BookShelf](https://github.com/jinto-joseph/BookShelf). If the wrong account is active, use `gh auth switch` or `gh auth login`. The script pushes the committed app to the `jinto` branch and requests Pages from its root. It does not force a push or replace a different Pages configuration. Use the same folder for later updates and commit your changes before publishing again. A new ZIP extraction can also update the c623f92 or 082e02d release. The script stops if the remote already has a different commit.
 
 Check [Pages settings](https://github.com/jinto-joseph/BookShelf/settings/pages) for build status. If GitHub requires manual setup, select **Deploy from a branch → jinto → / (root)** and save. After the build succeeds, the expected site address is [jinto-joseph.github.io/BookShelf](https://jinto-joseph.github.io/BookShelf/).
 
@@ -16,9 +16,9 @@ Check [Pages settings](https://github.com/jinto-joseph/BookShelf/settings/pages)
 
 Keep the original URL, browser profile and port when updating. Extract the new files over the app folder, then close all open app windows and reopen online. This allows the new offline cache to activate. Do not clear browser storage.
 
-Walk up the garden path to the front door or tap **Enter home**. From the entrance hall, walk into a door to change rooms. Turn around to find the return door. Unlocked doors swing toward you as you approach, with a view into the next room. The app swaps scenes as you cross the threshold. The locked library stays hidden until you unlock it. Both floors are visible from the staircase. Walk up the stairs on the right to the upstairs study, or press **Upstairs** to follow a route there. The study has a diary saved to this browser and a telescope with three illustrated star patterns. Return via **Downstairs**.
+Walk up the garden path to the front door or tap **Enter home**. From the entrance hall, walk into a door to change rooms. Turn around to find the return door. Unlocked doors swing toward you as you approach, with a view into the next room. The app swaps scenes as you cross the threshold. The locked library stays hidden until you unlock it. Both floors are visible from the staircase. Walk up the stairs on the right to the upstairs study, or press **Upstairs** to follow a route there. The study has a diary saved to this browser and a telescope with three illustrated star patterns. Walk through the door beside the diary to visit the bedroom. Select the bed or the clock to choose a time of day, use the wardrobe to change characters, or turn the lamps on and off. Return to the study and select **Downstairs**.
 
-Choose **House design** in the garden to change the exterior. In any room, **Rooms → Design & lighting** lets you choose daylight, sunset or moonlight. Try petting the cat, switching the garden fountain or lounge fireplace on and off, or adjusting the lights and ceiling fans. The app remembers your appearance and camera preferences on this device.
+Choose **House design** in the garden to change the exterior. In any room, **Rooms → Design & lighting** lets you choose oak, walnut or birch floorboards and daylight, sunset or moonlight. Try petting the cat, switching the garden fountain or lounge fireplace on and off, or adjusting the lights and ceiling fans. The app remembers your appearance and camera preferences on this device.
 
 Select a door directly, choose a room from **Rooms**, or click the floor to walk. Switch characters from the top bar or press C. You can also select a seated relative in the family lounge. All characters share one collection.
 
@@ -26,9 +26,10 @@ Select a door directly, choose a room from **Rooms**, or click the floor to walk
 | --- | --- |
 | Trackpad or mouse | Click to walk or approach an object, drag to turn the view, scroll to zoom |
 | Arrow keys or WASD | Walk relative to your view, interrupt a route or stand up |
-| 1 / 2 / 3 | First person / third person / overview |
+| 1 / 2 / 3 / 4 | First person / third person / overview / over the shoulder |
 | Mouse look | Look around without dragging, click at the crosshair, press Esc to release the pointer |
-| V or camera button | Cycle through third person, first person and overhead overview |
+| V | Cycle through third person, first person and overview. Use the camera menu for any of the four views. |
+| H or ⛶ | Expand the scene and hide the room toolbar. Press H or × again to restore it. |
 | I / K and J / L | Look up / down and left / right in perspective views |
 | E / F | Interact with the nearby object / cycle through nearby objects |
 | R / Q | Use the item in hand / walk back and return it |
@@ -38,9 +39,10 @@ Third person follows your character. In tight spaces the camera moves to eye lev
 
 Try a cup on the library side table, vinyl records on the music wall, the family album, the study robot, flowers or a potted plant. Tap a lamp or window to change the lighting. Tap an armchair to sit and move to stand up. Picking up a different item, switching rooms or rebuilding the racks returns your previous item automatically.
 
-WebGL 2 runs the 3D house. Devices without it get [still views](rooms.png) and room buttons.
+The house uses WebGL 2. If WebGL is unavailable, a lighter Canvas 2D renderer keeps the 3D rooms, walking and camera controls available at a lower resolution with simplified lighting. If both fail, the app offers [still views](rooms.png) and room buttons. The bedroom shares the study image in still mode.
 
 - **Library** unlocks with the password you chose. Leaving the library for the hall, another room or the garden locks it again. The library shows up to ten genre racks at a time. The freestanding racks display books on both sides. Select **Find a book** or approach the librarian to search by title, author or genre. Choose a result and follow the guided walk to the gold frame. Press E or tap **Take** to pick it up. Use movement keys to cancel the route. Books beyond the physical rack capacity open in Details. Walk between the stacks and choose a cover to pick up the book. Decorative spines open the corresponding genre shelf. Tap a book, a rack label or a genre in the rack selector. Each 3D rack displays up to 52 titles. The genre shelf includes every title. **All books** opens the complete library and its tools. **Library design** combines Heritage arches, Classic timber or Steel & light construction with Grand stacks, Gallery or Chevron layouts and four finishes. You can change the lighting separately.
+- **Reading gallery** takes you to the lift on the right side of the library. Bring a book upstairs and select a chair by a window. Select the desk lamp or tabletop to open the book, time your reading or update your page. On the gallery, choose **Book stacks** to go down or use **Return** to take a carried book back to its rack. **Library design** changes the rack finish, construction, layout, lighting and wood floors.
 - Open a book and press **Full screen 3D**. Drag to rotate, pinch or scroll to zoom, or use the buttons. Arrow keys rotate and + or − adjusts zoom. The viewer fills the app even when native browser fullscreen is unavailable.
 - **E-books & search** opens the library computer. Import PDF and plain text files under **My e-books**. **Find books & PDFs** searches Open Library and the Internet Archive for catalog entries and openly licensed PDFs. Select a record to add it to the wishlist, or choose **Read in computer** for available editions. PDF viewing depends on the browser, embedding permissions and source availability. Use **Open separately** if the embedded viewer is blocked. Online services receive the search text.
 - **Music & art** has a local audio player, playable keys and a sketchbook. Load your own audio files with the record player.
@@ -81,4 +83,4 @@ Published artwork loads from publisher, bookseller and catalog image servers. Im
 
 ## Maintenance
 
-Run `node test.cjs` and `node house-test.cjs` for library, geometry, interaction and access-flow simulations. The house test uses the bundled Three.js 0.183.2 engine with a mock GPU renderer. See [Three.js license](THREE-LICENSE.txt). Change the cache version in sw.js with each release to refresh the offline files. Close all open app tabs after an update.
+Run `node test.cjs` and `node house-test.cjs` for library, geometry, interaction and access-flow simulations. The house test uses the bundled Three.js 0.183.2 engine with a mock GPU renderer. Run `SOFTWARE_TEST=1 node house-test.cjs` to draw pixels with the software renderer or set `TOUCH_TEST=Android` or `TOUCH_TEST=iPad` to test touch controls. See [Three.js license](THREE-LICENSE.txt). Change the cache version in sw.js with each release to refresh the offline files. Close all open app tabs after an update.

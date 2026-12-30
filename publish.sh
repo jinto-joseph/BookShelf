@@ -34,7 +34,7 @@ fi
 
 # Explicit package list. Never include exports, local credentials or personal documents.
 set -- .nojekyll PAGE-SOURCES.md README.md THREE-LICENSE.txt app.js books.js \
-  covers.js desk.js editions.js face-engine.html face-engine.js game.js \
+  canvas-renderer.js covers.js desk.js editions.js face-engine.html face-engine.js game.js \
   house-test.cjs house.css house.js icon-192.png icon-512.png index.html \
   manifest.webmanifest metadata.js model.js rooms.png start.sh style.css sw.js \
   test.cjs three.min.js unlock.js world.js publish.sh
@@ -57,7 +57,7 @@ if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
   if [ -n "$remote_head" ]; then
     github_git fetch --no-tags origin "refs/heads/$branch"
     base=$(git rev-parse FETCH_HEAD)
-    if [ "$base" != c623f92dec96d3475820fb1da7cc5c9cbccb2580 ]; then
+    if [ "$base" != c623f92dec96d3475820fb1da7cc5c9cbccb2580 ] && [ "$base" != 082e02dc42377ac362e21cf2d2b0a2f14e0e08c0 ]; then
       echo "GitHub already has a different revision. Use your existing jinto checkout to review and merge." >&2
       exit 1
     fi

@@ -49,8 +49,8 @@ function actionName(id){
   if(id.startsWith('player'))return 'Play as '+people[Number(id.slice(6))];
   if(id.startsWith('rack'))return 'Browse '+visibleRacks[Number(id.slice(4))]?.name;
   if(propName(id))return 'Take '+propName(id);
-  return {fire:'Toggle fireplace',fountain:'Toggle fountain',locator:'Ask the librarian',climb:'Go upstairs',descend:'Go downstairs',pet:'Pet the cat',fan:'Toggle fan',diary:'My diary',
-    stars:'Look through telescope',decor:'House design',exit:roomId==='hall'?'Go outside':'Back to hall',enter:'Enter home',notes:'Family journal',tasks:'Study board',listen:'Record player',
+  return {lift:world?.upstairs?'Lift to stacks':'Lift to gallery',readingDesk:'Reading desk',fire:'Toggle fireplace',fountain:'Toggle fountain',locator:'Ask the librarian',climb:'Go upstairs',descend:'Go downstairs',pet:'Pet the cat',fan:'Toggle fan',diary:'My diary',
+    stars:'Look through telescope',decor:'House design',characters:'Choose character',rest:'Rest in bed',exit:roomId==='bedroom'?'Back to study':roomId==='hall'?'Go outside':'Back to hall',enter:'Enter home',notes:'Family journal',tasks:'Study board',listen:'Record player',
     piano:'Play piano',sketch:'Sketch',code:'Code lab',ebooks:'E-books',stand:'Stand up',
     lights:world?.lights?'Dim lights':'Turn lights on'}[id]||rooms[id]||'';
 }

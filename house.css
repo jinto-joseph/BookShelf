@@ -34,7 +34,7 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
 .househint{text-align:center;padding:4px 12px max(17px,env(safe-area-inset-bottom));font-size:13px;color:#dfd5d0}
 .rackTools{gap:4px}
 .rackTools select{margin:0;width:149px;background:#1e1c29;color:var(--gold);border:1px solid #fdddac42;border-radius:12px;font-size:14px}
-#roomTools .rackTools button{font-size:22px;line-height:1;padding:7px 13px}
+#roomTools .rackTools button:not([data-walk]){font-size:22px;line-height:1;padding:7px 13px}
 .returnBar{padding-top:14px;gap:6px}
 .returnBar button{background:#3a2a20;color:#ffcd98;font-size:13px;padding:7px 11px}
 .returnBar button:first-child{margin-right:auto}
@@ -197,7 +197,6 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
 #leaves{touch-action:pan-y}
 
 #cameraMode{position:absolute;top:12px;left:3vw;background:#171928ed;color:#ffdfa5;border:1px solid #efd09b77;border-radius:15px;min-height:43px;padding:7px 14px;font-size:14px;font-weight:600;box-shadow:0 3px 18px #1113}
-#cameraMode:before{content:'◉';padding-right:7px}
 #home:not([data-camera="overview"]) #stageArea{padding:0;border-radius:16px}
 #home:not([data-camera="overview"]) #intro{display:none}
 #home:not([data-camera="overview"]) #waypoints button{background:#131827d9;backdrop-filter:blur(8px)}
@@ -214,7 +213,6 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
 @media(prefers-reduced-motion:reduce){#skyMap polyline{animation:none}}
 @media(max-width:740px){
   #cameraMode{left:6px;top:6px;padding:6px 9px;font-size:12px}
-  #cameraMode:before{display:none}
   .touchMode #lens{left:auto;right:6px;transform:none}
   .touchMode #lens button{width:34px}
   #home[data-room="outside"] #roomTools button{min-width:0;font-size:14px;padding:11px 15px}
@@ -227,3 +225,19 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
 #freeLook{position:absolute;top:12px;right:3vw;min-height:43px;border-radius:15px;background:#171928e6;border:1px solid #efd09b77;padding:8px 14px;color:#ffdfa5;font-size:14px}
 #aim{position:absolute;pointer-events:none;left:50%;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #1118,0 0 4px #0008}
 #home[data-mouse=locked] :is(#freeLook,#lens,#cameraMode,#waypoints){visibility:hidden}
+#cameraMode{width:auto;max-width:40vw;cursor:pointer;margin:0;padding-right:10px}
+#immersive{position:absolute;right:3vw;top:12px;border-radius:13px;background:#171928e6;border:1px solid #efd09b77;width:43px;height:43px;padding:0;font:24px system-ui;color:#ffdfa5}
+#freeLook{right:calc(3vw + 50px)}
+#home[data-expanded=true]{grid-template-rows:minmax(0,1fr)}
+#home[data-expanded=true] :is(.housebar,#hint,#roomTools,#roomMenu,#intro,#waypoints){display:none}
+#home[data-expanded=true] #stageArea{padding:0;border-radius:0}
+#home[data-mouse=locked] #immersive{visibility:hidden}
+#home.touchMode #immersive{right:6px;top:61px}
+@media(max-width:740px){
+  #cameraMode{max-width:39vw;padding:5px;font-size:12px}
+  #home.touchMode #lens button{width:clamp(27px,8.5vw,34px)}
+  #home[data-room=library] #roomTools{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin}
+  #home[data-room=library] #roomTools>*{width:auto;flex-shrink:0}
+  #home[data-room=library] .rackTools select{max-width:110px}
+}
+#home[data-room=library][data-expanded=true] #roomTools{display:none}

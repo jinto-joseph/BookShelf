@@ -3,6 +3,8 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const {webcrypto:crypto}=require('node:crypto');
 const nodes={},events={};
+const software=!!process.env.SOFTWARE_TEST;
+let raster;
 function mock(s){
   if(s==='dialog[open]')return Object.values(nodes).find(el=>el.open===true)||null;
   return nodes[s]??={
@@ -10,7 +12,10 @@ function mock(s){
     children:[{},{}],querySelector:mock,querySelectorAll(){return []},setAttribute(){},showModal(){this.open=true;},close(){this.open=false;},
     replaceChildren(){this.innerHTML='';},append(){},focus(){},addEventListener(){},getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight};},
     setPointerCapture(){},hasPointerCapture(){return true;},
-    getContext(){return {fillRect(){},strokeRect(){},beginPath(){},arc(){},fill(){},measureText(t){return {width:t.length*13}},fillText(){},drawImage(){}}}
+    getContext(){return {
+      createImageData(w,h){return {width:w,height:h,data:new Uint8ClampedArray(4*w*h)};},
+      putImageData(frame){raster=frame;},
+      fillRect(){},strokeRect(){},beginPath(){},arc(){},fill(){},measureText(t){return {width:t.length*13}},fillText(){},drawImage(){}}}
   };
 }
 const document={body:mock('body'),documentElement:mock('html'),getElementById:mock,querySelector:mock,querySelectorAll:()=>[],createElement:s=>mock(s+Math.random()),addEventListener(){}};
@@ -29,6 +34,7 @@ for(const [,name] of file('index.html').matchAll(/<script src="([^"]+)"/g)){
   if(name==='three.min.js'){
     // Keep Three.js scene graph, camera, geometry and raycasting. Mock only the GPU.
     context.THREE={...context.THREE,WebGLRenderer:class{
+      constructor(){if(software)throw Error('WebGL is disabled in this test');}
       shadowMap={};setRenderTarget(t){this.target=t;}setSize(){}setPixelRatio(){}
       render(s,c){
         if(this.target){assert(c.projectionMatrix.elements.every(Number.isFinite));portalFrames++;}
@@ -61,6 +67,30 @@ function inspect(id){
 (async()=>{
   assert.equal(run('state'),undefined);
   assert(!window.libraryReady);
+  if(software){
+    assert(run('world.software'));
+    const pixels=()=>{
+      tick();
+      const view=new Uint32Array(raster.data.buffer);
+      assert(new Set(view).size>20);
+      return view.slice();
+    };
+    const garden=pixels();
+    run("changeCamera('first')");
+    const pixelsOutside=pixels();
+    assert(!garden.every((value,i)=>value===pixelsOutside[i]));
+    const z=run('world.position.z');
+    events.keydown({code:'ArrowUp',preventDefault(){}});tick();
+    events.keyup({code:'ArrowUp'});
+    assert(run('world.position.z')<z);
+    const screen=mock('#world');
+    screen.clientWidth=360;screen.clientHeight=625;
+    await run('enterLibrary()');
+    pixels();assert.equal(raster.width,360);
+    run("showRoom('bedroom')");pixels();
+    console.log('Passed software rendering, camera, movement and portrait layout simulations.');
+    return;
+  }
   assert(inspect('outside').has('enter'));
   const pad=mock('#pad');
   assert.equal(pad.hidden,!process.env.TOUCH_TEST);
@@ -68,6 +98,10 @@ function inspect(id){
   const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:230});
   assert(cam.isPerspectiveCamera);
   const key=code=>events.keydown({code,preventDefault(){}});
+  key('Digit4');tick();assert.equal(run('cameraMode'),'shoulder');
+  assert(cam.isPerspectiveCamera&&Math.abs(cam.position.x-run('world.position.x'))>.15);
+  key('KeyH');assert.equal(mock('#home').dataset.expanded,'true');
+  key('KeyH');assert.equal(mock('#home').dataset.expanded,'false');
   key('Digit1');tick();assert.equal(run('cameraMode'),'first');
   key('KeyW');
   for(let i=0;i<77;i++)tick();
@@ -140,8 +174,16 @@ function inspect(id){
   run("activate('stars')");
   assert(mock('#skyMap').innerHTML.includes('Big Dipper'));
   run("dismiss();activate('diary');dismiss()");
+  run("world.approach('bedroom')");
+  for(let i=0;i<260;i++)tick();
+  assert.equal(run('roomId'),'bedroom');
+  assert(inspect('bedroom').has('rest'));
+  run("activate('rest')");assert(mock('#panel').innerHTML.includes('data-wake'));
+  run("dismiss();world.approach('exit')");
+  for(let i=0;i<180;i++)tick();
+  assert.equal(run('roomId'),'loft');
   run("world.approach('descend')");
-  for(let i=0;i<160;i++)tick();
+  for(let i=0;i<330;i++)tick();
   assert.equal(run('roomId'),'hall');assert(run('world.position.y')<.2);
   change();change();
   run("world.approach('library')");
@@ -244,7 +286,20 @@ function inspect(id){
   assert.equal(run('world.focus'),'book'+wanted);
   key('KeyE');tick();
   assert.equal(run('world.item'),'book'+wanted);
-  key('KeyQ');for(let i=0;i<90;i++)tick();
+  run("world.approach('lift')");
+  for(let i=0;i<580;i++)tick();
+  assert(run('world.upstairs && world.position.y>4.9'));
+  assert.equal(run('world.item'),'book'+wanted);
+  run("activate('readingDesk')");
+  assert(mock('#panel').innerHTML.includes('Reading desk'));
+  run("dismiss();world.approach('chair0')");
+  for(let i=0;i<560;i++)tick();
+  assert.equal(run('world.focus'),'stand');
+  run("world.approach('readingDesk')");
+  assert(mock('#panel').open);
+  run("dismiss();world.stand()");
+  key('KeyQ');for(let i=0;i<820;i++)tick();
+  assert(!run('world.upstairs'));
   assert(!run('world.item'));
   for(const layout of ['gallery','chevron']){
     run("layout='"+layout+"';rackModel=layout==='gallery'?'classic':'steel';showRoom('library')");tick();
@@ -266,6 +321,14 @@ function inspect(id){
     press('KeyQ');
     for(let i=0;i<110;i++)tick();
     assert(cover.visible);assert(!run('world.item'));
+    key('Digit3');
+    run("world.approach('lift')");
+    for(let i=0;i<530;i++)tick();
+    assert(run('world.upstairs'),layout+' going up');
+    run("world.approach('lift')");
+    for(let i=0;i<220;i++)tick();
+    assert(!run('world.upstairs'));
+    key('Digit1');
   }
   run("layout='stacks';showRoom('library');activate('design')");
   assert(mock('#panel').innerHTML.includes('Grand stacks'));
@@ -295,5 +358,5 @@ function inspect(id){
   run("dismiss();showRoom('library')");
   assert(!window.libraryReady);
   assert(mock('#panel').open);
-  console.log('Passed cameras, doorway projection, staircase, information desk, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
+  console.log('Passed cameras, doorway projection, staircase, bedroom, gallery lift, seated reading, information desk, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

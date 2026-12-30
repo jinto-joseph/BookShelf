@@ -23,7 +23,11 @@
     <canvas id="world" aria-label="Interactive 3D house" tabindex="0"></canvas>
     <div id="waypoints"></div>
     <div id="noGL" hidden><div id="still"></div></div>
-    <button id="cameraMode" title="Switch camera (V)" hidden></button>
+    <select id="cameraMode" title="Switch camera (V)" aria-label="Camera angle" hidden>
+      <option value="first">First person</option><option value="third">Third person</option>
+      <option value="shoulder">Shoulder</option><option value="overview">Overview</option>
+    </select>
+    <button id="immersive" title="Expand the scene (H)" aria-label="Expand the scene" aria-pressed="false" hidden>⛶</button>
     <button id="freeLook" title="Mouse look · Press Esc to release" hidden>Mouse look</button>
     <div id="aim" hidden aria-hidden="true"></div>
     <div id="lens"><button aria-label="Rotate view left" data-turn="-1">↶</button><button aria-label="Rotate view right" data-turn="1">↷</button><button aria-label="Zoom out" data-mag="-1">−</button><button aria-label="Zoom in" data-mag="1">+</button><button id="recenter" aria-label="Reset view">◎</button></div>
@@ -73,6 +77,7 @@
 <script src="covers.js"></script>
 <script src="app.js"></script>
 <script src="three.min.js"></script>
+<script src="canvas-renderer.js"></script>
 <script src="world.js"></script>
 <script src="unlock.js"></script>
 <script src="desk.js"></script>

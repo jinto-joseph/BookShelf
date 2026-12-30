@@ -1,6 +1,6 @@
 'use strict';
 const panel=$('#panel'),viewer=$('#viewer'),home=$('#home'),shelvesUI=$('#shelvesUI');
-const rooms={outside:'Front garden',hall:'Entrance hall',loft:'Upstairs study',library:'Library',music:'Music & art',tech:'Computer lab',family:'Family lounge'};
+const rooms={outside:'Front garden',hall:'Entrance hall',loft:'Upstairs study',bedroom:'Bedroom',library:'Library',music:'Music & art',tech:'Computer lab',family:'Family lounge'};
 const finishes={
   walnut:{name:'Walnut',wood:0x905336,back:0x452a28,trim:0xf1b66b,wall:0x426361,rug:0xa24a3b},
   maple:{name:'Honey maple',wood:0xd69959,back:0x8d5b3e,trim:0xffe7b3,wall:0xa75845,rug:0x37766c},
@@ -17,21 +17,23 @@ function remember(key,value){
 let roomId='outside',world,rackPage=0,visibleRacks=[],panelCleanup=null,libraryOpening=false;
 let finish=preference('finish','walnut');
 if(!Object.hasOwn(finishes,finish))finish='walnut';
-const views={third:'Third person',first:'First person',overview:'Overview'};
+const views={third:'Third person',first:'First person',overview:'Overview',shoulder:'Shoulder'};
 const rackDesigns={arches:'Heritage arches',classic:'Classic timber',steel:'Steel & light'};
 let rackModel=setting('rackModel',rackDesigns);
 const layouts={stacks:'Grand stacks',gallery:'Gallery',chevron:'Chevron'};
 const facades={terracotta:'Terracotta',coast:'Coastal',pine:'Pine'};
+const floors={oak:'Golden oak',walnut:'Dark walnut',birch:'Pale birch'};
 const times={day:'Daylight',dusk:'Sunset',night:'Moonlight'};
 function setting(key,values){
   const value=preference(key,null);
   return Object.hasOwn(values,value)?value:Object.keys(values)[0];
 }
 let cameraMode=setting('camera',views),layout=setting('layout',layouts),
-  day=setting('day',times),facade=setting('facade',facades);
+  floor=setting('floor',floors),day=setting('day',times),facade=setting('facade',facades);
 const rackCount=10;
 function changeCamera(next){
-  cameraMode=typeof next==='string'&&Object.hasOwn(views,next)?next:Object.keys(views)[(Object.keys(views).indexOf(cameraMode)+1)%3];
+  const cycle={third:'first',first:'overview',overview:'third',shoulder:'first'};
+  cameraMode=typeof next==='string'&&Object.hasOwn(views,next)?next:cycle[cameraMode];
   remember('camera',cameraMode);world.setView(cameraMode);syncCamera();
 }
 function syncCamera(){
@@ -39,7 +41,8 @@ function syncCamera(){
   $('#cameraMode').hidden=false;
   $('#freeLook').hidden=mobileControls||cameraMode==='overview'||!$('#world').requestPointerLock;
   if(cameraMode==='overview'&&document.pointerLockElement)document.exitPointerLock();
-  $('#cameraMode').textContent=views[cameraMode];
+  $('#cameraMode').value=cameraMode;
+  $('#immersive').hidden=false;
   $('#hint').textContent=mobileControls?'Hold arrows to walk · Drag to look · Pinch to zoom · Tap objects':'WASD / arrows to walk · Drag or I J K L to look · V camera · E interact · F next · R use · Q return';
 }
 function decorate(){
@@ -50,8 +53,8 @@ function decorate(){
     (inLibrary?'<div class="samples">'+Object.entries(finishes).map(([key,v])=>
       `<button data-style="${key}" aria-pressed="${key===finish}"><span style="--sample:#${v.wood.toString(16)};--inner:#${v.back.toString(16)}"></span>${v.name}</button>`).join('')+'</div>'+
       row('rackModel','Rack construction',rackDesigns,rackModel)+row('layout','Aisle layout',layouts,layout):row('facade','Exterior',facades,facade))+
-    row('day','Lighting',times,day)+'<button id="applyDecor" class="save">Apply design</button>','decor');
-  const next={style:finish,day,layout,facade,rackModel};
+    row('floor','Wood floors',floors,floor)+row('day','Lighting',times,day)+'<button id="applyDecor" class="save">Apply design</button>','decor');
+  const next={style:finish,day,layout,facade,rackModel,floor};
   for(const key of Object.keys(next)){
     const list=panel.querySelectorAll('[data-'+key+']');
     list.forEach(btn=>btn.onclick=()=>{
@@ -60,9 +63,24 @@ function decorate(){
   }
   $('#applyDecor').onclick=()=>{
     const rebuild=layout!==next.layout;
-    ({style:finish,day,layout,facade,rackModel}=next);
-    for(const [key,value] of Object.entries({finish,day,layout,facade,rackModel}))remember(key,value);
+    ({style:finish,day,layout,facade,rackModel,floor}=next);
+    for(const [key,value] of Object.entries({finish,day,layout,facade,rackModel,floor}))remember(key,value);
     showRoom(roomId,!rebuild);
+  };
+}
+function readingDesk(){
+  const b=gameBook(world?.item);
+  if(!b)return findInRoom();
+  popup('Reading desk',`<h3>${esc(b.title)}</h3><p>Page ${b.page} · ${pageLabel(b)}</p>
+    <div class="pageButtons"><button id="openDeskBook">Open book</button>
+      <button class="save" id="deskClock">${b.timer?'Log '+duration(elapsed(b)):'Start reading timer'}</button>
+      <button id="deskProgress">Update progress</button></div>`);
+  $('#openDeskBook').onclick=()=>{dismiss();openBook(b);};
+  $('#deskProgress').onclick=()=>{dismiss();detail(b);};
+  $('#deskClock').onclick=()=>{
+    if(b.timer){dismiss();detail(b);return;}
+    if(active()){toast('Stop your other reading timer first.');return;}
+    b.timer=Date.now();save();dismiss();openBook(b);
   };
 }
 function findInRoom(){
@@ -217,7 +235,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
   $('#intro').hidden=!outside;
   $('#crumb').textContent=rooms[id];
   $('#goBack').hidden=outside;
-  $('#goBack').textContent=id==='loft'?'↓ Hall':id==='hall'?'← Garden':library?'Lock & leave':'← Hall';
+  $('#goBack').textContent=id==='bedroom'?'← Study':id==='loft'?'↓ Hall':id==='hall'?'← Garden':library?'Lock & leave':'← Hall';
   $('#hint').textContent=outside?'Tap the house to enter · Drag to turn the view':'Tap the floor or use WASD to walk · Drag to turn the view';
   const all=genreRacks(),count=Math.max(1,Math.ceil(all.length/rackCount));
   if(rackPage>=count)rackPage=0;
@@ -228,7 +246,8 @@ function showRoom(id,keepPlayer=false,arrival=null){
   const tools=$('#roomTools');
   const actions={
     outside:[['enter','Enter home  →'],['decor','House design']],
-    loft:[['descend','Downstairs'],['diary','My diary'],['stars','Telescope']],
+    bedroom:world?[['rest','Rest'],['characters','Wardrobe'],['lights','Lights']]:[['rest','Rest']],
+    loft:[['descend','Downstairs'],['bedroom','Bedroom'],['diary','My diary'],['stars','Telescope']],
     hall:[['library','Library'],['music','Music & art'],['tech','Computer lab'],['family','Family lounge'],['climb','Upstairs']],
     music:[['listen','My music'],['piano','Play piano'],['sketch','Sketchbook']],
     family:[['notes','Family journal']],
@@ -239,6 +258,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
   if(library){
     const choose=all.map((r,i)=>`<option value="${i}">${esc(r.name)} (${r.books.length})</option>`).join('');
     extras=`<div class="rackTools">
+      ${world?roomButton('lift','↑ Reading gallery'):''}
       <button id="previous" aria-label="Previous racks" ${count<2?'disabled':''}>‹</button>
       <select aria-label="Open a genre rack" id="chooseRack"><option value="">Racks ${rackPage+1} / ${count}</option>${choose}</select>
       <button id="next" aria-label="Next racks" ${count<2?'disabled':''}>›</button>
@@ -255,12 +275,12 @@ function showRoom(id,keepPlayer=false,arrival=null){
   }
   $('#waypoints').replaceChildren();
   if(!world){
-    const idx=['outside','hall','library','music','family','tech','loft'].indexOf(id);
+    const idx=['outside','hall','library','music','family','tech','loft'].indexOf(id==='bedroom'?'loft':id);
     $('#still').style.backgroundPosition=(idx%2*100)+'% '+Math.floor(idx/2)*100/3+'%';
     $('#hint').textContent='Still view · Use the buttons below to explore.';
   }else{
     syncCamera();
-    const labels=world.show(id,{racks:visibleRacks,style,avatar:player,mode:cameraMode,layout,day,facade,rackModel,arrival,
+    const labels=world.show(id,{racks:visibleRacks,style,avatar:player,mode:cameraMode,layout,day,facade,rackModel,floor,arrival,
       position:keepPlayer?world.position:null,held:keepPlayer?world.item:null});
     for(const label of labels){
       const btn=document.createElement('button');
@@ -274,15 +294,24 @@ function showRoom(id,keepPlayer=false,arrival=null){
 function activate(action){
   if(!action)return;
   if(world&&gameAction(action))return;
+  if(action==='immersive')return toggleImmersive();
   if(action==='camera')return changeCamera();
-  if(['first','third','overview'].includes(action))return changeCamera(action);
+  if(Object.hasOwn(views,action))return changeCamera(action);
   if(action==='fire'||action==='fountain'){
     const name=action==='fire'?'Fireplace':'Fountain';
     toast(name+(world.toggleFixture(action)?' on':' off'));return;
   }
+  if(action==='rest'){
+    popup('Rest in the bedroom','<p>When would you like to wake up?</p><div class="pageButtons">'+
+      Object.entries(times).map(([key,name])=>`<button data-wake="${key}">${name}</button>`).join('')+'</div>');
+    panel.querySelectorAll('[data-wake]').forEach(button=>button.onclick=()=>{
+      day=button.dataset.wake;remember('day',day);showRoom('bedroom',true);
+    });
+    return;
+  }
   if(action==='climb')return showRoom('loft',false,'up');
   if(action==='descend')return showRoom('hall',false,'down');
-  if(action==='exit')return showRoom(roomId==='hall'?'outside':'hall');
+  if(action==='exit')return showRoom(roomId==='bedroom'?'loft':roomId==='hall'?'outside':'hall');
   if(action==='pet'){world.pet();toast('Purr… Your cat leans in for a scratch.');return;}
   if(action==='fan'){toast(world.toggleFan()?'Ceiling fan on':'Ceiling fan off');return;}
   if(action==='decor')return decorate();
@@ -297,6 +326,8 @@ function activate(action){
   if(action==='piano')return piano();
   if(action==='sketch')return sketchbook();
   if(!window.libraryReady)return;
+  if(action==='lift'&&world)return world.approach('lift');
+  if(action==='readingDesk')return readingDesk();
   if(action==='locator')return findInRoom();
   if(action==='all')return openShelves();
   if(action==='faces')return openGate(true);
@@ -308,7 +339,23 @@ function activate(action){
     if(b)detail(b);
   }
 }
-$('#cameraMode').onclick=()=>changeCamera();
+$('#cameraMode').onchange=e=>{changeCamera(e.target.value);$('#world').focus({preventScroll:true});};
+function toggleImmersive(){
+  const expand=home.dataset.expanded!=='true';
+  home.dataset.expanded=String(expand);
+  const button=$('#immersive');
+  button.textContent=expand?'×':'⛶';
+  button.title=expand?'Restore controls (H)':'Expand the scene (H)';
+  button.setAttribute('aria-label',button.title);
+  button.setAttribute('aria-pressed',String(expand));
+  if(!expand&&document.fullscreenElement===document.documentElement)document.exitFullscreen?.().catch(()=>{});
+  if(expand&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
+  world?.place();
+}
+$('#immersive').onclick=toggleImmersive;
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement&&home.dataset.expanded==='true')toggleImmersive();
+});
 $('#freeLook').onclick=async()=>{
   try{await $('#world').requestPointerLock();}
   catch{toast('Mouse look unavailable. Drag the view to look around.');}
@@ -326,21 +373,21 @@ $('#roomMenu').onclick=e=>{
   if(e.target.dataset.decor){$('#roomMenu').hidden=true;decorate();}
 };
 $('#rooms').onclick=()=>$('#roomMenu').hidden=!$('#roomMenu').hidden;
-$('#goBack').onclick=()=>showRoom(roomId==='hall'?'outside':'hall');
+$('#goBack').onclick=()=>showRoom(roomId==='bedroom'?'loft':roomId==='hall'?'outside':'hall');
 $('#outside').onclick=()=>showRoom('outside');
 $('#lockNow').onclick=()=>showRoom('hall');
 $('#toRacks').onclick=()=>showRoom('library');
 $('#openDigital').onclick=()=>activate('ebooks');
 $('#roomTools').onclick=e=>{
   const action=e.target.dataset.walk;
-  if(world&&['climb','descend'].includes(action))world.approach(action);
+  if(world&&['climb','descend','lift','bedroom'].includes(action))world.approach(action);
   else if(action)activate(action);
 };
 $('#lens').onclick=e=>{
   if(e.target.tagName==='BUTTON')world?.lens(Number(e.target.dataset.turn||0)*(cameraMode==='overview'?.17:.34),Number(e.target.dataset.mag||0)*.22,e.target.id==='recenter');
 };
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!panel.open&&!dialog.open&&!viewer.open)$('#roomMenu').hidden=true;
+  if(e.key==='Escape'&&!panel.open&&!dialog.open&&!viewer.open){$('#roomMenu').hidden=true;if(home.dataset.expanded==='true'&&!document.fullscreenElement)toggleImmersive();}
 });
 window.addEventListener('pagehide',()=>{
   if(panel.open)dismiss();
