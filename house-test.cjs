@@ -62,6 +62,19 @@ function inspect(id){
   assert.equal(pad.hidden,!process.env.TOUCH_TEST);
   const surface=mock('#world');
   const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:230});
+  assert(cam.isPerspectiveCamera);
+  const change=()=>{events.keydown({code:'KeyV',preventDefault(){}});tick();};
+  change();assert.equal(run('cameraMode'),'first');
+  assert.equal(cam.position.z,run('world.position.z'));
+  const initialDirection=cam.getWorldDirection(new T.Vector3());
+  surface.onpointerdown(touch(3,200));surface.onpointermove({...touch(3,490),clientY:150});surface.onpointerup(touch(3,490));tick();
+  assert(cam.getWorldDirection(new T.Vector3()).dot(initialDirection)<.4);
+  events.keydown({code:'KeyW',preventDefault(){}});
+  for(let i=0;i<12;i++)tick();
+  events.keyup({code:'KeyW'});
+  assert(run('world.position.x')>.55);
+  change();assert(cam.isOrthographicCamera);
+  run("showRoom('outside')");tick();
   const initialWidth=cam.right-cam.left;
   surface.onpointerdown(touch(1,300));surface.onpointerdown(touch(2,400));
   surface.onpointermove(touch(2,500));surface.onpointerup(touch(2,500));surface.onpointerup(touch(1,300));
@@ -77,7 +90,9 @@ function inspect(id){
   run('world.lens(0,0,true)');
   run("activate('flowers');activate('use')");tick();
   assert.equal(run('world.item'),'flowers');
-  run("world.drop();world.cycle()");
+  run("world.drop();world.approach('lights')");
+  for(let i=0;i<109;i++)tick();
+  run("world.cycle();activate('lights')");
   events.keydown({code:'KeyF',preventDefault(){}});
   assert(run('world.focus'));
   events.keydown({code:'KeyC',preventDefault(){}});
@@ -96,8 +111,21 @@ function inspect(id){
   assert.equal(run('world.focus'),'stand');
   run("activate('interact')");tick();assert.notEqual(run('world.focus'),'stand');
   for(const door of ['music','library','family','tech'])assert(doors.has(door));
+  change();
+  run("world.approach('climb')");
+  let maxY=0;
+  for(let i=0;i<190;i++){tick();maxY=Math.max(maxY,run('world.position.y'));}
+  assert(maxY>4);assert.equal(run('roomId'),'loft');
+  assert(inspect('loft').has('stars'));
+  run("activate('stars')");
+  assert(mock('#skyMap').innerHTML.includes('Big Dipper'));
+  run("dismiss();activate('diary');dismiss()");
+  run("world.approach('descend')");
+  for(let i=0;i<160;i++)tick();
+  assert.equal(run('roomId'),'hall');assert(run('world.position.y')<.2);
+  change();change();
   run("world.approach('library')");
-  for(let i=0;i<120;i++)tick();
+  for(let i=0;i<210;i++)tick();
   assert.equal(mock('#panel').open,true);
   assert(!window.libraryReady);
   assert.equal(run('state'),undefined);
@@ -182,7 +210,40 @@ function inspect(id){
   assert(mock('#viewer').open);
   run("$('#plus').onclick()");
   assert.equal(mock('output').textContent,'122%');
-  run("$('#endView').onclick();dialog.close();showRoom('music')");
+  run("$('#endView').onclick();dialog.close()");
+  assert.equal(run('visibleRacks.length'),10);
+  change();change();
+  assert.equal(run('cameraMode'),'first');
+  for(const layout of ['gallery','chevron']){
+    run("layout='"+layout+"';showRoom('library')");tick();
+    // Look at the nearest left-hand shelf. This uses the same projection as pointer picking.
+    const books=[];
+    scene.traverse(o=>{
+      if(o.material?.map&&o.userData.action?.startsWith('book')&&o.rotation.y>0&&o.position.z>2)books.push(o);
+    });
+    assert(books.length);
+    const cover=books[0],pos=cover.position,player=run('world.position');
+    run('world.lens('+Math.atan2(pos.x-player.x,player.z-pos.z)+',0)');tick();
+    const pt=pos.clone().project(cam);
+    assert(Math.abs(pt.x)<1&&Math.abs(pt.y)<1&&pt.z<=1);
+    const pointer={clientX:(1+pt.x)*600,clientY:(1-pt.y)*340,pointerId:7};
+    surface.onpointerdown(pointer);surface.onpointerup(pointer);
+    for(let i=0;i<160;i++)tick();
+    assert.equal(run('world.item'),cover.userData.action);
+    assert.equal(cover.visible,false);
+    press('KeyQ');
+    for(let i=0;i<110;i++)tick();
+    assert(cover.visible);assert(!run('world.item'));
+  }
+  run("layout='stacks';showRoom('library');activate('design')");
+  assert(mock('#panel').innerHTML.includes('Grand stacks'));
+  run("dismiss();activate('pet')");
+  press('KeyS');
+  for(let i=0;i<64;i++)tick();
+  events.keyup({code:'KeyS'});
+  assert.equal(run('roomId'),'hall');
+  assert(!window.libraryReady);
+  run("showRoom('music')");
   assert(!window.libraryReady);
   assert.equal(mock('main').innerHTML,'');
   assert(inspect('music').has('piano'));
@@ -200,5 +261,5 @@ function inspect(id){
   run("dismiss();showRoom('library')");
   assert(!window.libraryReady);
   assert(mock('#panel').open);
-  console.log('Passed room transitions, movement, carrying, journal, props, zoom and relocking simulations.');
+  console.log('Passed cameras, staircase, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

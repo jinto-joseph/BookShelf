@@ -130,7 +130,7 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
   #home[data-room=outside] #stageArea{padding-top:clamp(48px,8vh,82px)}
 }
 #noGL{position:absolute;inset:8% 0 0;display:grid;place-items:center;container-type:size}
-#still{width:min(100%,177cqh);aspect-ratio:16/9;background-image:url(rooms.png);background-size:200% 300%;border-radius:18px}
+#still{width:min(100%,177cqh);aspect-ratio:16/9;background-image:url(rooms.png);background-size:200% 400%;border-radius:18px}
 
 /* Game controls stay clear of the central walking area. */
 #characters,.players button{display:flex;align-items:center;gap:9px}
@@ -195,3 +195,27 @@ body.atHome{max-width:none;padding:0;overflow:hidden}
   .touchMode #lens{left:auto;right:1vw;transform:none}
 }
 #leaves{touch-action:pan-y}
+
+#cameraMode{position:absolute;top:12px;left:3vw;background:#171928ed;color:#ffdfa5;border:1px solid #efd09b77;border-radius:15px;min-height:43px;padding:7px 14px;font-size:14px;font-weight:600;box-shadow:0 3px 18px #1113}
+#cameraMode:before{content:'◉';padding-right:7px}
+#home:not([data-camera="overview"]) #stageArea{padding:0;border-radius:16px}
+#home:not([data-camera="overview"]) #intro{display:none}
+#home:not([data-camera="overview"]) #waypoints button{background:#131827d9;backdrop-filter:blur(8px)}
+#home[data-room="library"][data-camera="overview"] #waypoints button{font-size:11px;padding:5px;max-width:14vw}
+#roomMenu{max-height:75dvh;overflow:auto}
+#panel.decor fieldset{border:1px solid #ffe0b333;border-radius:13px;padding:9px;margin:14px 0}
+#panel.decor fieldset button{margin:3px}
+#panel.decor [aria-pressed=true],#panel [data-sky][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold);color:#fff}
+#panel #applyDecor{width:100%}
+#skyMap{aspect-ratio:1;width:min(41vh,100%);margin:15px auto;border:8px solid #9b7450;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#fff8 0 1px,transparent 1px) 0 0/39px 47px,radial-gradient(circle,#34416a,#070818 74%)}
+#skyMap svg{width:100%}
+#skyMap polyline{stroke-dasharray:400;animation:traceStars 3s ease-out}
+@keyframes traceStars{from{stroke-dashoffset:400}}
+@media(prefers-reduced-motion:reduce){#skyMap polyline{animation:none}}
+@media(max-width:740px){
+  #cameraMode{left:6px;top:6px;padding:6px 9px;font-size:12px}
+  #cameraMode:before{display:none}
+  .touchMode #lens{left:auto;right:6px;transform:none}
+  .touchMode #lens button{width:34px}
+  #home[data-room="outside"] #roomTools button{min-width:0;font-size:14px;padding:11px 15px}
+}

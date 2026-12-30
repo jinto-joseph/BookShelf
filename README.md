@@ -16,23 +16,29 @@ Check [Pages settings](https://github.com/jinto-joseph/BookShelf/settings/pages)
 
 Keep the original URL, browser profile and port when updating. Extract the new files over the app folder, then close all open app windows and reopen online. This allows the new offline cache to activate. Do not clear browser storage.
 
-Tap **Enter home**. Select a door directly, choose a room from **Rooms**, or click the floor to walk. Switch characters from the top bar or press C. You can also select a seated relative in the family lounge. All characters share one collection.
+Walk up the garden path to the front door or tap **Enter home**. From the entrance hall, walk into a door to change rooms. Turn around to find the return door. Interiors load as separate 3D scenes. Walk up the stairs on the right to the upstairs study, or press **Upstairs** to follow a route there. The study has a diary saved to this browser and a telescope with three illustrated star patterns. Return via **Downstairs**.
+
+Choose **House design** in the garden to change the exterior. In any room, **Rooms → Design & lighting** lets you choose daylight, sunset or moonlight. Try petting the cat, switching a ceiling fan on and off, or changing the lights. The app remembers your appearance and camera preferences on this device.
+
+Select a door directly, choose a room from **Rooms**, or click the floor to walk. Switch characters from the top bar or press C. You can also select a seated relative in the family lounge. All characters share one collection.
 
 | Control | Action |
 | --- | --- |
 | Trackpad or mouse | Click to walk or approach an object, drag to turn the view, scroll to zoom |
-| Arrow keys or WASD | Walk freely, interrupt a route or stand up |
+| Arrow keys or WASD | Walk relative to your view, interrupt a route or stand up |
+| V or camera button | Cycle through third person, first person and overhead overview |
+| I / K and J / L | Look up / down and left / right in perspective views |
 | E / F | Interact with the nearby object / cycle through nearby objects |
 | R / Q | Use the item in hand / walk back and return it |
 | Phone or tablet | Tap the floor or objects, hold the on-screen arrows to walk, drag to rotate, pinch or use + and − to zoom |
 
-Zoom in for a camera that follows you as you walk. Press ◎ for the room overview. The item panel shows what you are carrying. Pick up a book, then choose **Open** to turn through the reading journal with the buttons, a swipe or the left and right keys or **Details** to log progress. Choose **Attach PDF or text** to store a personal copy and read it inside the app. The supplied catalog contains metadata and cover art. Attachments also appear under **My e-books**, where you can delete them. Changing the title or author can require attaching the file again.
+Third person follows your character. In tight spaces the camera moves to eye level to avoid passing through walls. Press ◎ to reset the angle and zoom in the current view. The item panel shows what you are carrying. Pick up a book, then choose **Open** to turn through the reading journal with the buttons, a swipe or the left and right keys or **Details** to log progress. Choose **Attach PDF or text** to store a personal copy and read it inside the app. The supplied catalog contains metadata and cover art. Attachments also appear under **My e-books**, where you can delete them. Changing the title or author can require attaching the file again.
 
 Try a cup on the library side table, vinyl records on the music wall, the family album, the study robot, flowers or a potted plant. Tap a lamp or window to change the lighting. Tap an armchair to sit and move to stand up. Picking up a different item, switching rooms or rebuilding the racks returns your previous item automatically.
 
 WebGL 2 runs the 3D house. Devices without it get [still views](rooms.png) and room buttons.
 
-- **Library** unlocks with the password you chose. Leaving the library for the hall, another room or the garden locks it again. The library shows three genre racks at a time. Tap a book, a rack label or a genre in the rack selector. Each 3D rack displays up to 52 titles. The genre shelf includes every title. **All books** opens the complete library and its tools. **Rack style** applies walnut, honey maple, midnight or garden sage to the room and shelves.
+- **Library** unlocks with the password you chose. Leaving the library for the hall, another room or the garden locks it again. The library shows up to ten genre racks at a time. Walk between the stacks and choose a cover to pick up the book. Decorative spines open the corresponding genre shelf. Tap a book, a rack label or a genre in the rack selector. Each 3D rack displays up to 52 titles. The genre shelf includes every title. **All books** opens the complete library and its tools. **Library design** offers Grand stacks, Gallery and Chevron layouts with walnut, honey maple, midnight or garden sage finishes.
 - Open a book and press **Full screen 3D**. Drag to rotate, pinch or scroll to zoom, or use the buttons. Arrow keys rotate and + or − adjusts zoom. The viewer fills the app even when native browser fullscreen is unavailable.
 - **E-books & search** opens the library computer. Import PDF and plain text files under **My e-books**. **Find books & PDFs** searches Open Library and the Internet Archive for catalog entries and openly licensed PDFs. Select a record to add it to the wishlist, or choose **Read in computer** for available editions. PDF viewing depends on the browser, embedding permissions and source availability. Use **Open separately** if the embedded viewer is blocked. Online services receive the search text.
 - **Music & art** has a local audio player, playable keys and a sketchbook. Load your own audio files with the record player.
@@ -49,7 +55,7 @@ The app requests camera access only for enrollment and unlock. It uses [face-api
 
 ## Privacy and storage
 
-The starter titles and initial shelves are in books.js and model.js. Use private hosting if the list should stay private. Anyone who can access a hosted copy can see the starter collection. Edits, notes, reading sessions and uploaded images stay in your browser's IndexedDB with local storage as a fallback. Each origin and browser profile has a separate library. Keep a backup in **More** before changing devices or clearing data. Restoring a backup replaces the current library. Avoid editing in two tabs at once. Library exports contain the catalog, reading data and uploaded book images. They exclude e-book files, music, face templates, room settings, sketches, code, study tasks and family notes. Keep originals and independent backups of those items.
+Diary entries, family notes and appearance settings are outside the library lock. The starter titles and initial shelves are in books.js and model.js. Use private hosting if the list should stay private. Anyone who can access a hosted copy can see the starter collection. Edits, notes, reading sessions and uploaded images stay in your browser's IndexedDB with local storage as a fallback. Each origin and browser profile has a separate library. Keep a backup in **More** before changing devices or clearing data. Restoring a backup replaces the current library. Avoid editing in two tabs at once. Library exports contain the catalog, reading data and uploaded book images. They exclude e-book files, music, face templates, room settings, sketches, code, study tasks and family notes. Keep originals and independent backups of those items.
 
 ## Book covers and page counts
 
