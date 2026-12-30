@@ -10,12 +10,15 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="house.css">
 <link rel="stylesheet" href="reading.css">
+<link rel="stylesheet" href="living.css">
 <body>
+<audio id="player" hidden></audio>
 <div id="home">
   <div class="housebar">
     <button class="crest" id="outside" title="Front garden" aria-label="Front garden"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 15 16 3l14 12M6 12v16h20V12M10 14l6 3 6-3v8l-6 3-6-3Z M16 17v8"/></svg><span>Inkwood</span></button>
     <div id="crumb"></div>
     <button id="characters" aria-label="Choose your character" title="Switch character (C)" hidden><i></i><span></span></button>
+    <button id="soundSwitch" aria-label="Background music" hidden>♫</button>
     <button id="rooms">Rooms <span>⌄</span></button>
     <button id="goBack" hidden>← Hall</button>
   </div>
@@ -85,6 +88,7 @@
 <script src="adviser.js"></script>
 <script src="bible.js"></script>
 <script src="game.js"></script>
+<script src="home-life.js"></script>
 <script src="house.js"></script>
 </body>
 </html>

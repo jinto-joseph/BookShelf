@@ -1,0 +1,45 @@
+#home[data-room=memories]{background:radial-gradient(ellipse,#a26944,#522f29 54%,#251a23)}
+#home[data-room=balcony]{background:radial-gradient(ellipse,#497e85,#213d45)}
+#home #soundSwitch{color:var(--gold);font-size:21px;border-radius:50%;width:41px;padding:1px}
+#home #roomMenu{max-height:calc(100dvh - 90px);overscroll-behavior:contain}
+#home #roomMenu [data-house]{background:#25453e}
+#panel.lifePanel{width:min(94vw,740px);background:radial-gradient(ellipse at right top,#37544b,#252431 63%)}
+#panel.lifePanel:has(#photoFrame){background:linear-gradient(165deg,#633c33,#2c2021 65%);width:min(96vw,830px)}
+.lifeGrid,.homeApps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:9px;margin:14px 0}
+#panel .lifeGrid button{background:#375851;color:#f6edda;min-height:48px}
+#panel .lifeGrid button:disabled{opacity:.48}
+#routine{padding:12px 19px;border-left:3px solid #eec882;background:#14182982;border-radius:12px}
+#routine p{margin:8px 0}
+#routine h3,.desktopTime{font:36px Georgia,serif;color:var(--gold);margin:4px 0}
+#photoFrame{min-height:185px;background:#1c1516ba;text-align:center;display:grid;align-content:center;padding:16px;border-radius:13px}
+#photoFrame img{display:block;max-width:100%;max-height:44dvh;margin:auto;object-fit:contain;border:8px solid #ffefcf;border-bottom-width:16px;transform:rotate(-.8deg);box-shadow:2px 6px 17px #11080c88}
+#panel #photoFrame p{margin:14px 0 0;font:italic 19px/1.5 Georgia,serif;color:#f1d4a5;overflow-wrap:anywhere}
+.memoryNav,.songRow,#photoNotes,#audioSlot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#albumFilter,#photoNotes label{flex:1;min-width:120px}
+#photoNotes label+label{flex:2}
+#panel #removePhoto{background:#673c37}
+#albumFilter,#audioSlot input{margin:0}
+#panel .songRow button[data-track]{flex:1;text-align:left;background:#193631;color:#f2e5bf}
+.songRow small{display:block}
+#audioSlot label{flex:1;min-width:95px;font-size:13px}
+#songName{text-align:center;overflow-wrap:anywhere}
+#panel .homeScreen{flex:1;min-height:0;overflow:auto;padding:clamp(10px,3vw,32px);background:radial-gradient(ellipse at bottom left,#b3694f,transparent 60%),linear-gradient(135deg,#182b47,#395f6b)}
+#appSearch{max-width:540px}
+#panel .homeApps button{background:#0e1b3296;box-shadow:inset 0 1px #ffffff2b;padding:18px 10px;color:#faf5eb;min-height:94px}
+.homeApps i{display:block;font:31px Georgia,serif;color:#8fe8ca;margin-bottom:7px}
+.homeApps button:nth-child(2n) i{color:#ffcf9a}
+#mathPad{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
+#mathPad output,#mathPad button:last-child{grid-column:1/-1;font-size:22px;text-align:right;background:#102425;color:#b7efd0;padding:14px;overflow-wrap:anywhere}
+#shopping{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:740px),(max-height:550px){
+  #home:not([data-expanded=true]) #roomTools{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}
+  #home #roomTools>*{flex-shrink:0}
+  #home #roomTools .rackTools{width:auto}
+  #home .housebar #crumb{display:none}
+  #home .crest{margin-right:auto}
+  #home .housebar #goBack{max-width:29vw}
+  #home #soundSwitch{width:32px}
+  #home .housebar #characters span{display:none}
+  .homeApps,.lifeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #photoFrame img{max-height:34dvh}
+}

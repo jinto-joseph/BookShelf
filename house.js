@@ -1,6 +1,6 @@
 'use strict';
 const panel=$('#panel'),viewer=$('#viewer'),home=$('#home'),shelvesUI=$('#shelvesUI');
-const rooms={outside:'Front garden',hall:'Entrance hall',loft:'Upstairs study',bedroom:'Bedroom',library:'Library',music:'Music & art',tech:'Computer lab',family:'Family lounge'};
+const rooms={outside:'Front garden',hall:'Living room',memories:'Memory room',balcony:'Balcony',loft:'Upstairs study',bedroom:'Bedroom',library:'Library',music:'Music & art',tech:'Computer lab',family:'Family lounge'};
 const finishes={
   walnut:{name:'Walnut',wood:0x905336,back:0x452a28,trim:0xf1b66b,wall:0x426361,rug:0xa24a3b},
   maple:{name:'Honey maple',wood:0xd69959,back:0x8d5b3e,trim:0xffe7b3,wall:0xa75845,rug:0x37766c},
@@ -62,6 +62,7 @@ function decorate(){
     });
   }
   $('#applyDecor').onclick=()=>{
+    if(day!==next.day)remember('autoDay',false);
     const rebuild=layout!==next.layout;
     ({style:finish,day,layout,facade,rackModel,floor}=next);
     for(const [key,value] of Object.entries({finish,day,layout,facade,rackModel,floor}))remember(key,value);
@@ -227,6 +228,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
   if(id==='library'&&!window.libraryReady){openGate();return;}
   if(id!=='library'&&window.libraryReady)lockLibrary();
   if(panel.open)dismiss();
+  if(preference('autoDay',false))day=clockLight();
   const changed=roomId!==id;
   roomId=id;
   if(changed&&!arrival&&!world?.doorway&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
@@ -238,7 +240,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
   $('#intro').hidden=!outside;
   $('#crumb').textContent=rooms[id];
   $('#goBack').hidden=outside;
-  $('#goBack').textContent=id==='bedroom'?'← Study':id==='loft'?'↓ Hall':id==='hall'?'← Garden':library?'Lock & leave':'← Hall';
+  $('#goBack').textContent=upstairsRooms.includes(id)?'← Study':id==='loft'?'↓ Hall':id==='hall'?'← Garden':library?'Lock & leave':'← Living room';
   $('#hint').textContent=outside?'Tap the house to enter · Drag to turn the view':'Tap the floor or use WASD to walk · Drag to turn the view';
   const all=genreRacks(),count=Math.max(1,Math.ceil(all.length/rackCount));
   if(rackPage>=count)rackPage=0;
@@ -248,15 +250,18 @@ function showRoom(id,keepPlayer=false,arrival=null){
   for(const prop of ['wood','back','trim'])document.body.style.setProperty('--rack-'+prop,'#'+style[prop].toString(16).padStart(6,'0'));
   const tools=$('#roomTools');
   const actions={
-    outside:[['enter','Enter home  →'],['decor','House design']],
+    outside:[['enter','Enter home  →'],['decor','House design'],['dog','Sunny']],
+    memories:[['albumRoom','Open albums'],['listen','Music'],['notes','Family journal']],
+    balcony:[['listen','Play music'],['decor','Light & time']],
     bedroom:world?[['rest','Rest'],['characters','Wardrobe'],['lights','Lights']]:[['rest','Rest']],
-    loft:[['descend','Downstairs'],['bedroom','Bedroom'],['diary','My diary'],['stars','Telescope']],
-    hall:[['library','Library'],['music','Music & art'],['tech','Computer lab'],['family','Family lounge'],['climb','Upstairs']],
+    loft:[['descend','Downstairs'],['balcony','Balcony'],['memories','Memory room'],['bedroom','Bedroom'],['tech','Computer lab'],['diary','My diary'],['stars','Telescope']],
+    hall:[['library','Library'],['cook','Kitchen'],['family','Family lounge'],['music','Music & art'],['climb','Upstairs'],['smart','Home controls']],
     music:[['listen','My music'],['piano','Play piano'],['sketch','Sketchbook']],
     family:[['notes','Family journal']],
-    tech:[['code','Code lab'],['tasks','Study board']],
+    tech:[['computer','Computer'],['code','Code lab'],['tasks','Study board']],
     library:[['advice','Next read'],['bible','Bible'],['locator','Find a book'],['all','All books'],['ebooks','E-books & search'],['design','Library design'],['faces','Face unlock']]
   };
+  if(['music','balcony','memories'].includes(id)&&!preference('hideCompanion',false))actions[id].push(['friend','Our story']);
   let extras='';
   if(library){
     const choose=all.map((r,i)=>`<option value="${i}">${esc(r.name)} (${r.books.length})</option>`).join('');
@@ -278,7 +283,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
   }
   $('#waypoints').replaceChildren();
   if(!world){
-    const idx=['outside','hall','library','music','family','tech','loft'].indexOf(id==='bedroom'?'loft':id);
+    const idx=['outside','hall','library','music','family','tech','loft'].indexOf(({bedroom:'loft',balcony:'outside',memories:'family'})[id]||id);
     $('#still').style.backgroundPosition=(idx%2*100)+'% '+Math.floor(idx/2)*100/3+'%';
     $('#hint').textContent='Still view · Use the buttons below to explore.';
   }else{
@@ -296,6 +301,7 @@ function showRoom(id,keepPlayer=false,arrival=null){
 }
 function activate(action){
   if(!action)return;
+  if(lifeAction(action))return;
   if(world&&gameAction(action))return;
   if(action==='immersive')return toggleImmersive();
   if(action==='camera')return changeCamera();
@@ -308,13 +314,13 @@ function activate(action){
     popup('Rest in the bedroom','<p>When would you like to wake up?</p><div class="pageButtons">'+
       Object.entries(times).map(([key,name])=>`<button data-wake="${key}">${name}</button>`).join('')+'</div>');
     panel.querySelectorAll('[data-wake]').forEach(button=>button.onclick=()=>{
-      day=button.dataset.wake;remember('day',day);showRoom('bedroom',true);
+      remember('autoDay',false);day=button.dataset.wake;remember('day',day);showRoom('bedroom',true);
     });
     return;
   }
   if(action==='climb')return showRoom('loft',false,'up');
   if(action==='descend')return showRoom('hall',false,'down');
-  if(action==='exit')return showRoom(roomId==='bedroom'?'loft':roomId==='hall'?'outside':'hall');
+  if(action==='exit')return showRoom(returnRoom(roomId));
   if(action==='pet'){world.pet();toast('Purr… Your cat leans in for a scratch.');return;}
   if(action==='fan'){toast(world.toggleFan()?'Ceiling fan on':'Ceiling fan off');return;}
   if(action==='decor')return decorate();
@@ -372,13 +378,18 @@ document.addEventListener('pointerlockchange',()=>{
   if(active)$('#hint').textContent='Move the mouse to look · Click to interact · Esc releases the mouse';
   else if(world)syncCamera();
 });
-$('#roomMenu').innerHTML=Object.entries(rooms).map(([id,name])=>`<button data-room="${id}">${name}</button>`).join('')+'<button data-decor="1">Design & lighting</button>';
+$('#roomMenu').innerHTML=Object.entries(rooms).map(([id,name])=>`<button data-room="${id}">${name}</button>`).join('')+'<button data-house="smart">Home controls</button><button data-house="computer">Computer</button><button data-house="listen">Background music</button><button data-decor="1">Design & lighting</button>';
 $('#roomMenu').onclick=e=>{
   if(e.target.dataset.room)showRoom(e.target.dataset.room);
+  if(e.target.dataset.house){$('#roomMenu').hidden=true;activate(e.target.dataset.house);}
   if(e.target.dataset.decor){$('#roomMenu').hidden=true;decorate();}
 };
+$('#soundSwitch').onclick=musicDeck;
+setInterval(()=>{
+  if(preference('autoDay',false)&&day!==clockLight()&&!panel.open&&!dialog.open&&!home.hidden)showRoom(roomId,true);
+},60000);
 $('#rooms').onclick=()=>$('#roomMenu').hidden=!$('#roomMenu').hidden;
-$('#goBack').onclick=()=>showRoom(roomId==='bedroom'?'loft':roomId==='hall'?'outside':'hall');
+$('#goBack').onclick=()=>showRoom(returnRoom(roomId));
 $('#outside').onclick=()=>showRoom('outside');
 $('#lockNow').onclick=()=>showRoom('hall');
 $('#toRacks').onclick=()=>showRoom('library');
@@ -387,7 +398,7 @@ $('#shelfBible').onclick=()=>activate('bible');
 $('#openDigital').onclick=()=>activate('ebooks');
 $('#roomTools').onclick=e=>{
   const action=e.target.dataset.walk;
-  if(world&&['climb','descend','lift','bedroom'].includes(action))world.approach(action);
+  if(world&&(['climb','descend','lift','bedroom','memories','balcony','cook'].includes(action)||roomId==='loft'&&action==='tech'))world.approach(action);
   else if(action)activate(action);
 };
 $('#lens').onclick=e=>{

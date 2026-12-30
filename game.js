@@ -40,17 +40,19 @@ function propName(id){
   if(!id)return '';
   if(id.startsWith('plant'))return 'Potted plant';
   if(id.startsWith('record'))return 'Vinyl '+(Number(id.slice(6))+1);
-  return {album:'Family album',cup:'Coffee',flowers:'Garden flowers',robot:'Study robot'}[id]||gameBook(id)?.title||'';
+  return {album:'Family album',cup:'Coffee',flowers:'Orchids',robot:'Study robot'}[id]||gameBook(id)?.title||'';
 }
 function actionName(id){
   if(!id)return '';
   if(id===world?.item)return 'Use '+propName(id);
+  if(id.startsWith('resident'))return 'Join '+people[Number(id.slice(8))];
+  if(id.startsWith('photo'))return 'See memory';
   if(id.startsWith('chair'))return 'Sit down';
   if(id.startsWith('player'))return 'Play as '+people[Number(id.slice(6))];
   if(id.startsWith('rack'))return 'Browse '+visibleRacks[Number(id.slice(4))]?.name;
   if(propName(id))return 'Take '+propName(id);
-  return {bible:'Read the Bible',lift:world?.upstairs?'Lift to stacks':'Lift to gallery',readingDesk:'Reading desk',fire:'Toggle fireplace',fountain:'Toggle fountain',locator:'Ask the librarian',climb:'Go upstairs',descend:'Go downstairs',pet:'Pet the cat',fan:'Toggle fan',diary:'My diary',
-    stars:'Look through telescope',decor:'House design',characters:'Choose character',rest:'Rest in bed',exit:roomId==='bedroom'?'Back to study':roomId==='hall'?'Go outside':'Back to hall',enter:'Enter home',notes:'Family journal',tasks:'Study board',listen:'Record player',
+  return {tv:'Watch TV',computer:'Use computer',groceries:'Fridge notes',cook:'Cook together',albumRoom:'Open albums',friend:'Talk to '+preference('friendName','Mira'),dog:'Play with Sunny',bible:'Read the Bible',lift:world?.upstairs?'Lift to stacks':'Lift to gallery',readingDesk:'Reading desk',fire:'Toggle fireplace',fountain:'Toggle fountain',locator:'Ask the librarian',climb:'Go upstairs',descend:'Go downstairs',pet:'Pet the cat',fan:'Toggle fan',diary:'My diary',
+    stars:'Look through telescope',decor:'House design',characters:'Choose character',rest:'Rest in bed',exit:upstairsRooms.includes(roomId)?'Back to study':roomId==='hall'?'Go outside':'Back to living room',enter:'Enter home',notes:'Family journal',tasks:'Study board',listen:'Record player',
     piano:'Play piano',sketch:'Sketch',code:'Code lab',ebooks:'E-books',stand:'Stand up',
     lights:world?.lights?'Dim lights':'Turn lights on'}[id]||rooms[id]||'';
 }

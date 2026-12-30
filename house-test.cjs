@@ -23,7 +23,7 @@ const window={crypto,scrollTo(){},addEventListener:(k,cb)=>events[k]=cb};
 let frame,scene,cam,time=0,portalFrames=0;
 const context=vm.createContext({
   window,document,crypto,TextEncoder,URLSearchParams,assert,console,Image:class{set src(v){this.onerror?.();}},navigator:{onLine:false,maxTouchPoints:process.env.TOUCH_TEST?5:0,userAgent:process.env.TOUCH_TEST||'desktop'},devicePixelRatio:1,
-  localStorage:{getItem:()=>null,setItem(){}},setInterval(){},setTimeout(){},clearTimeout(){},requestAnimationFrame:f=>frame=f,
+  localStorage:{getItem:()=>null,setItem(){}},setInterval(){},clearInterval(){},setTimeout(){},clearTimeout(){},requestAnimationFrame:f=>frame=f,
   ResizeObserver:class{observe(){} disconnect(){}},alert:msg=>{throw Error(msg)}
 });
 const run=src=>vm.runInContext(src,context);
@@ -163,13 +163,13 @@ function inspect(id){
   for(let i=0;i<150;i++)tick();
   assert.equal(run('world.focus'),'stand');
   run("activate('interact')");tick();assert.notEqual(run('world.focus'),'stand');
-  for(const door of ['music','library','family','tech'])assert(doors.has(door));
+  for(const door of ['music','library','family','cook','tv','computer'])assert(doors.has(door));
   change();
   run("world.approach('climb')");
   let maxY=0;
   for(let i=0;i<190;i++){tick();maxY=Math.max(maxY,run('world.position.y'));}
   assert(maxY>4);assert.equal(run('roomId'),'loft');
-  assert(inspect('loft').has('stars'));
+  const landing=inspect('loft');for(const id of ['stars','tech','memories','balcony','bedroom'])assert(landing.has(id),id);
   assert.equal(run('world.doorway'),undefined);
   run("activate('stars')");
   assert(mock('#skyMap').innerHTML.includes('Big Dipper'));
@@ -213,7 +213,7 @@ function inspect(id){
   await run('enterLibrary()');
   assert.equal(run('roomId'),'library');
   const actions=inspect('library');
-  assert(actions.has('rack0')&&actions.has('ebooks')&&actions.has('bible'));
+  assert(actions.has('rack0')&&actions.has('computer')&&actions.has('bible'));
   run("activate('advice')");
   assert(mock('#panel').innerHTML.includes('readPrompt'));
   run('dismiss()');
@@ -360,11 +360,74 @@ function inspect(id){
   run("activate('album');activate('use')");
   assert(mock('#panel').innerHTML.includes('Family journal'));
   run("showRoom('tech')");
-  assert(inspect('tech').has('code'));
+  assert(inspect('tech').has('computer'));
   run("activate('robot');activate('use')");
   assert(mock('#panel').innerHTML.includes('Study board'));
+  run("dismiss();changeCamera('first')");
+  for(const [source,dest] of [['loft','balcony'],['loft','memories'],['loft','tech'],['hall','family'],['hall','music']]){
+    run("showRoom('"+source+"');world.approach('"+dest+"')");
+    for(let i=0;i<260;i++)tick();
+    assert.equal(run('roomId'),dest);
+    if(dest==='balcony'){
+      run("activate('friend')");assert(mock('#panel').innerHTML.includes('Two cups at sunset'));
+      run('dismiss()');
+      const oldZ=run('world.position.z');
+      key('KeyW');for(let i=0;i<12;i++)tick();events.keyup({code:'KeyW'});
+      assert(run('world.position.z')<oldZ);
+    }
+    if(dest==='memories'){
+      assert(inspect(dest).has('photo0'));
+      run("activate('albumRoom')");
+      assert(mock('#panel').innerHTML.includes('Add photos'));run('dismiss()');
+    }
+    run("world.approach('exit')");
+    for(let i=0;i<240;i++)tick();
+    assert.equal(run('roomId'),source);
+  }
+  run("showRoom('hall')");
+  assert(run('world.household.some(member=>member.walking)'));
+  assert.equal(run('activityFor(1,new Date(2026,1,1,7,0,0))'),'cook');
+  assert.equal(run('activityFor(1,new Date(2026,1,1,7,0,40))'),'water');
+  run("activate('smart')");assert(mock('#panel').innerHTML.includes('Home controls')||mock('#panel').innerHTML.includes('Visit the family'));
+  run("dismiss();world.approach('cook')");
+  for(let i=0;i<300;i++)tick();
+  assert(mock('#panel').innerHTML.includes('Cardamom tea'));
+  run("dismiss();activate('computer')");
+  assert(mock('#panel').innerHTML.includes('Inkwood desktop'));
+  run("dismiss();showRoom('outside');activate('dog')");
+  mock('#fetchDog').onclick();
+  for(let i=0;i<90;i++)tick();
+  let dog;
+  scene.traverse(o=>{if(o.isGroup&&o.userData.action==='dog')dog=o;});
+  assert(dog.position.x< -2);
+  const playerNode=mock('#player');
+  let paused=false;
+  Object.assign(playerNode,{play:async()=>{paused=false;},pause(){paused=true;}});
+  context.Blob=Blob;
+  run("musicDeck();trackQueue=[{name:'Evening',tags:'calm',id:2,blob:new Blob([])}];playTrack(trackQueue[0]);showRoom('hall')");
+  assert(!paused);
+  assert.equal(playerNode.volume,.22);
+  assert.equal(playerNode.loop,true);
+  assert.equal(run('nowPlaying.name'),'Evening');
+  // Simulate device media so no actual household files are needed.
+  context.samplePhoto=new Blob(['test']);
+  mock('#playlist').isConnected=true;
+  await run(`mediaStore=async kind=>kind==='music'?trackQueue:[
+    {id:1,album:'Childhood',caption:'First day',blob:samplePhoto},
+    {id:2,album:'Trip',caption:'Rain <forest>',blob:samplePhoto}
+  ];musicDeck()`);
+  mock('#trackSearch').value='calm';mock('#trackSearch').oninput();
+  assert(mock('#playlist').innerHTML.includes('Evening'));
+  mock('#trackSearch').value='random';mock('#trackSearch').oninput();
+  assert(!mock('#playlist').innerHTML.includes('Evening'));
+  await run('photoRoom()');
+  assert(mock('#photoFrame').innerHTML.includes('Rain &lt;forest&gt;'));
+  mock('#photoNext').onclick();assert(mock('#photoFrame').innerHTML.includes('First day'));
+  mock('#albumFilter').value='Trip';mock('#albumFilter').onchange();
+  assert(mock('#photoFrame').innerHTML.includes('1 / 1'));
+  assert(!paused);
   run("dismiss();showRoom('library')");
   assert(!window.libraryReady);
   assert(mock('#panel').open);
-  console.log('Passed cameras, doorway projection, staircase, bedroom, gallery lift, seated reading, information desk, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
+  console.log('Passed home routines, alternate doorways, balcony, photo albums, music, cameras, doorway projection, staircase, bedroom, gallery lift, seated reading, information desk, room transitions, angled racks, carrying, journal, props, zoom and relocking simulations.');
 })().catch(err=>{console.error(err);process.exitCode=1;});

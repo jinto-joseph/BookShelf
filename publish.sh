@@ -35,7 +35,7 @@ fi
 # Explicit package list. Never include exports, local credentials or personal documents.
 set -- .nojekyll PAGE-SOURCES.md README.md THREE-LICENSE.txt app.js books.js adviser.js bible.js reading.css reading-test.cjs \
   canvas-renderer.js covers.js desk.js editions.js face-engine.html face-engine.js game.js \
-  house-test.cjs house.css house.js icon-192.png icon-512.png index.html \
+  home-life.js living.css house-preview.png balcony-preview.png memory-preview.png house-test.cjs house.css house.js icon-192.png icon-512.png index.html \
   manifest.webmanifest metadata.js model.js rooms.png start.sh style.css sw.js \
   test.cjs three.min.js unlock.js world.js publish.sh
 if [ ! -e .git ]; then
@@ -57,14 +57,16 @@ if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
   if [ -n "$remote_head" ]; then
     github_git fetch --no-tags origin "refs/heads/$branch"
     base=$(git rev-parse FETCH_HEAD)
-    if [ "$base" != c623f92dec96d3475820fb1da7cc5c9cbccb2580 ] && [ "$base" != 082e02dc42377ac362e21cf2d2b0a2f14e0e08c0 ] && [ "$base" != ac2d98d5220dd9bab053750a549b38c1d76369bd ]; then
+    case "$base" in
+      c623f92dec96d3475820fb1da7cc5c9cbccb2580|082e02dc42377ac362e21cf2d2b0a2f14e0e08c0|ac2d98d5220dd9bab053750a549b38c1d76369bd|92f8aae0a5db0272d24526f09f7a36c4d1d31eb5) ;;
+      *)
       echo "GitHub already has a different revision. Use your existing jinto checkout to review and merge." >&2
-      exit 1
-    fi
-    if [ "$base" = ac2d98d5220dd9bab053750a549b38c1d76369bd ]; then
+      exit 1 ;;
+    esac
+    if [ "$base" = ac2d98d5220dd9bab053750a549b38c1d76369bd ] || [ "$base" = 92f8aae0a5db0272d24526f09f7a36c4d1d31eb5 ]; then
       # Preserve the previous release artifacts from the published tree.
       git read-tree "$base"
-      for artifact in Inkwood-3D.zip previews/garden.png previews/library.png previews/up.png; do
+      for artifact in $(git ls-tree -r --name-only "$base" -- Inkwood-3D.zip Inkwood-Reading.zip previews); do
         if [ ! -e "$artifact" ]; then git checkout-index -- "$artifact"; fi
       done
     fi
@@ -74,10 +76,12 @@ if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
   git -c user.name=Inkwood -c user.email=inkwood@users.noreply.github.com commit -m "Add Inkwood 3D bookshelf PWA"
 fi
 # Only allow legacy files that are unchanged from the known publication.
-prior=ac2d98d5220dd9bab053750a549b38c1d76369bd
-if git cat-file -e "$prior^{commit}" 2>/dev/null && git diff --quiet "$prior" HEAD -- Inkwood-3D.zip previews; then
-  set -- "$@" Inkwood-3D.zip previews/garden.png previews/library.png previews/up.png
-fi
+for prior in 92f8aae0a5db0272d24526f09f7a36c4d1d31eb5 ac2d98d5220dd9bab053750a549b38c1d76369bd; do
+  if git cat-file -e "$prior^{commit}" 2>/dev/null && git diff --quiet "$prior" HEAD -- Inkwood-3D.zip Inkwood-Reading.zip previews; then
+    set -- "$@" $(git ls-tree -r --name-only "$prior" -- Inkwood-3D.zip Inkwood-Reading.zip previews)
+    break
+  fi
+done
 if ! git diff --quiet HEAD || [ "$(git ls-tree -r --name-only HEAD | LC_ALL=C sort)" != "$(printf '%s\n' "$@" | LC_ALL=C sort)" ]; then
   echo "Review and commit your changes. Only the app files listed in publish.sh should be tracked." >&2
   exit 1

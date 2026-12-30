@@ -165,25 +165,6 @@ function onlineDocs(previous=''){
   };
   if(previous)form.requestSubmit();
 }
-function musicDeck(){
-  popup('Record player',`<div class="record"></div><h3 id="songName">Choose music from your device</h3>
-    <audio id="player" controls></audio><input aria-label="Music files" type="file" id="tracks" accept="audio/*" multiple><div id="playlist"></div>`);
-  const audio=$('#player'),files=$('#tracks'),list=$('#playlist');
-  let url='',index=0;
-  function play(i){
-    const file=files.files[i];
-    if(!file)return;
-    index=i;
-    URL.revokeObjectURL(url);url=URL.createObjectURL(file);
-    audio.src=url;$('#songName').textContent=file.name;audio.play().catch(()=>{});
-  }
-  files.onchange=()=>{
-    list.innerHTML=Array.from(files.files,(file,i)=>`<button data-track="${i}">${esc(file.name)}</button>`).join('');
-    play(0);
-  };
-  list.onclick=e=>play(Number(e.target.dataset.track));audio.onended=()=>play(index+1);
-  panelCleanup=()=>{audio.pause();URL.revokeObjectURL(url);};
-}
 function piano(){
   const keys=['C','D','E','F','G','A','B','C↑'];
   popup('Practice piano','<p>Tap a key or use A S D F G H J K.</p><div class="piano">'+keys.map((k,i)=>`<button data-note="${i}">${k}</button>`).join('')+'</div>');
