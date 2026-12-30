@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkwood · My home</title>
+<meta name="theme-color" content="#141925">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="house.css">
+<body>
+<div id="home">
+  <div class="housebar">
+    <button class="crest" id="outside" title="Front garden" aria-label="Front garden"><svg viewBox="0 0 32 32" width="31" height="31" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 15 16 3l14 12M6 12v16h20V12M10 14l6 3 6-3v8l-6 3-6-3Z M16 17v8"/></svg><span>Inkwood</span></button>
+    <div id="crumb"></div>
+    <button id="characters" aria-label="Choose your character" title="Switch character (C)" hidden><i></i><span></span></button>
+    <button id="rooms">Rooms <span>⌄</span></button>
+    <button id="goBack" hidden>← Hall</button>
+  </div>
+  <div id="roomMenu" hidden></div>
+  <div id="stageArea">
+    <canvas id="world" aria-label="Interactive 3D house" tabindex="0"></canvas>
+    <div id="waypoints"></div>
+    <div id="noGL" hidden><div id="still"></div></div>
+    <div id="lens"><button aria-label="Rotate view left" data-turn="-1">↶</button><button aria-label="Rotate view right" data-turn="1">↷</button><button aria-label="Zoom out" data-mag="-1">−</button><button aria-label="Zoom in" data-mag="1">+</button><button id="recenter" aria-label="Reset view">◎</button></div>
+    <div id="pad" hidden aria-label="Walk">
+      <button data-key="ArrowUp" aria-label="Walk forward">↑</button>
+      <button data-key="ArrowLeft" aria-label="Walk left">←</button>
+      <button data-key="ArrowDown" aria-label="Walk back">↓</button>
+      <button data-key="ArrowRight" aria-label="Walk right">→</button>
+    </div>
+    <div id="play" hidden>
+      <div id="interactions" hidden><button id="interact"></button><button id="cycle" aria-label="Choose another nearby object" title="Next object (F)">⇄</button></div>
+      <div id="inventory" hidden>
+        <strong id="inHand" aria-live="polite"></strong>
+        <div><button id="use"></button><button id="details">Details</button><button id="return">Return</button></div>
+      </div>
+    </div>
+    <div id="intro"><small>MY LITTLE WORLD</small><h1>Welcome home</h1></div>
+  </div>
+  <div id="roomTools"></div>
+  <div class="househint" id="hint"></div>
+</div>
+<div id="shelvesUI" hidden>
+<div class="returnBar"><button id="toRacks">← 3D library</button><button id="openDigital">E-books</button><button id="lockNow">Lock & leave</button></div>
+<header>
+<h1><svg width="33" height="33" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 5h6v21H3zM11 3h6v23h-6zM18 7l6-2 5 19-6 2zM3 10h6m2 11h6m4-6 5-2M1 29h30"/></svg>Bookshelf</h1>
+<button id="search" aria-label="Search books"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+<button id="sort" aria-label="Sort books" title="Sort books"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h20M2 12h20M2 18h20M8 3v6m8 0v6m-9 0v6"/></svg></button>
+<button id="add" aria-label="Add book">＋<span> Add book</span></button>
+</header>
+<input id="query" type="search" placeholder="Search title, author or genre" aria-label="Search library" hidden>
+<select id="order" aria-label="Sort by" hidden><option>Collection order</option><option>Title</option><option>Author</option><option>Highest rating</option><option>Newest first</option></select>
+<nav aria-label="Library views">
+<button>Shelves</button><button>Genres</button><button>Favorites</button><button>Insights</button><button>More</button>
+</nav>
+<div id="active"></div>
+<div id="rackName" hidden></div>
+<main></main>
+</div>
+<dialog id="bookDialog" aria-labelledby="heading"></dialog>
+<dialog id="panel" aria-labelledby="panelTitle"></dialog>
+<dialog id="viewer" aria-label="Full screen 3D book"></dialog>
+<div id="toast" role="status"></div>
+<script src="books.js"></script>
+<script src="model.js"></script>
+<script src="editions.js"></script>
+<script src="metadata.js"></script>
+<script src="covers.js"></script>
+<script src="app.js"></script>
+<script src="three.min.js"></script>
+<script src="world.js"></script>
+<script src="unlock.js"></script>
+<script src="desk.js"></script>
+<script src="game.js"></script>
+<script src="house.js"></script>
+</body>
+</html>

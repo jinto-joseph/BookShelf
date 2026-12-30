@@ -1,0 +1,76 @@
+# Inkwood · My home
+
+Run `./start.sh` from this folder with Python 3 installed, then open [Bookshelf](http://localhost:8765/). On Windows use `py -m http.server 8765 --bind 127.0.0.1`. Keep the same address and port to reopen the same library.
+
+For a phone, serve the contents of this folder from a static HTTPS host. Open the HTTPS address on the phone, check **More** for offline readiness, then use the browser's install option or Share → Add to Home Screen. Opening index.html as a file only provides a preview. The launcher serves the computer locally.
+
+## Publish to GitHub Pages
+
+With Git and [GitHub CLI](https://cli.github.com/) installed, open this folder in a terminal and run `sh publish.sh`. Use the owner account for [jinto-joseph/BookShelf](https://github.com/jinto-joseph/BookShelf). If the wrong account is active, use `gh auth switch` or `gh auth login`. The script pushes the committed app to the `jinto` branch and requests Pages from its root. It does not force a push or replace a different Pages configuration. Use the same folder for later updates and commit your changes before publishing again.
+
+Check [Pages settings](https://github.com/jinto-joseph/BookShelf/settings/pages) for build status. If GitHub requires manual setup, select **Deploy from a branch → jinto → / (root)** and save. After the build succeeds, the expected site address is [jinto-joseph.github.io/BookShelf](https://jinto-joseph.github.io/BookShelf/).
+
+**The repository is public.** The starter catalog and app code will be visible. Browser data stays on your device. Before moving from localhost to Pages, export the library from **More** on the old site, then restore that file under **More** on the new one. Keep private files out of the repository.
+
+## Enter the house
+
+Keep the original URL, browser profile and port when updating. Extract the new files over the app folder, then close all open app windows and reopen online. This allows the new offline cache to activate. Do not clear browser storage.
+
+Tap **Enter home**. Select a door directly, choose a room from **Rooms**, or click the floor to walk. Switch characters from the top bar or press C. You can also select a seated relative in the family lounge. All characters share one collection.
+
+| Control | Action |
+| --- | --- |
+| Trackpad or mouse | Click to walk or approach an object, drag to turn the view, scroll to zoom |
+| Arrow keys or WASD | Walk freely, interrupt a route or stand up |
+| E / F | Interact with the nearby object / cycle through nearby objects |
+| R / Q | Use the item in hand / walk back and return it |
+| Phone or tablet | Tap the floor or objects, hold the on-screen arrows to walk, drag to rotate, pinch or use + and − to zoom |
+
+Zoom in for a camera that follows you as you walk. Press ◎ for the room overview. The item panel shows what you are carrying. Pick up a book, then choose **Open** to turn through the reading journal with the buttons, a swipe or the left and right keys or **Details** to log progress. Choose **Attach PDF or text** to store a personal copy and read it inside the app. The supplied catalog contains metadata and cover art. Attachments also appear under **My e-books**, where you can delete them. Changing the title or author can require attaching the file again.
+
+Try a cup on the library side table, vinyl records on the music wall, the family album, the study robot, flowers or a potted plant. Tap a lamp or window to change the lighting. Tap an armchair to sit and move to stand up. Picking up a different item, switching rooms or rebuilding the racks returns your previous item automatically.
+
+WebGL 2 runs the 3D house. Devices without it get [still views](rooms.png) and room buttons.
+
+- **Library** unlocks with the password you chose. Leaving the library for the hall, another room or the garden locks it again. The library shows three genre racks at a time. Tap a book, a rack label or a genre in the rack selector. Each 3D rack displays up to 52 titles. The genre shelf includes every title. **All books** opens the complete library and its tools. **Rack style** applies walnut, honey maple, midnight or garden sage to the room and shelves.
+- Open a book and press **Full screen 3D**. Drag to rotate, pinch or scroll to zoom, or use the buttons. Arrow keys rotate and + or − adjusts zoom. The viewer fills the app even when native browser fullscreen is unavailable.
+- **E-books & search** opens the library computer. Import PDF and plain text files under **My e-books**. **Find books & PDFs** searches Open Library and the Internet Archive for catalog entries and openly licensed PDFs. Select a record to add it to the wishlist, or choose **Read in computer** for available editions. PDF viewing depends on the browser, embedding permissions and source availability. Use **Open separately** if the embedded viewer is blocked. Online services receive the search text.
+- **Music & art** has a local audio player, playable keys and a sketchbook. Load your own audio files with the record player.
+- **Computer lab** has an HTML/CSS editor with a sandboxed preview and a study checklist.
+- **Family lounge** has space for notes for Mother, Father, Sister and you. These notes are local and outside the library lock.
+
+## Register a face
+
+At the library door, type the password and choose **Register a new face**. Enter a name, choose **Start camera & register**, then allow camera access and face the camera in good light. The camera captures four matching samples. Next time choose **Use camera to unlock**. Manage or remove faces under **Face unlock** inside the library, with another password check. Only register consenting people.
+
+This is a client-side privacy screen. The library and profiles are not encrypted. A person with access to browser storage or the site source can bypass the screen. The camera match has no liveness detection, so a photograph or recording could work. Keep sensitive material outside the app.
+
+The app requests camera access only for enrollment and unlock. It uses [face-api.js 0.22.2](https://github.com/justadudewhohacks/face-api.js/releases/tag/0.22.2) in a sandboxed frame. An internet connection is needed to load the recognition library and models from jsDelivr. The app processes frames locally and saves names and numeric face templates on this device, outside library backups. Camera access requires permission and a [secure browser context](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia). Use the password if the camera or models are unavailable.
+
+## Privacy and storage
+
+The starter titles and initial shelves are in books.js and model.js. Use private hosting if the list should stay private. Anyone who can access a hosted copy can see the starter collection. Edits, notes, reading sessions and uploaded images stay in your browser's IndexedDB with local storage as a fallback. Each origin and browser profile has a separate library. Keep a backup in **More** before changing devices or clearing data. Restoring a backup replaces the current library. Avoid editing in two tabs at once. Library exports contain the catalog, reading data and uploaded book images. They exclude e-book files, music, face templates, room settings, sketches, code, study tasks and family notes. Keep originals and independent backups of those items.
+
+## Book covers and page counts
+
+After updating the files, open the app online, close all Bookshelf tabs and reopen at the same address. Keep your site data. The app matches existing books by title and author, so you can keep your current library and reading history.
+
+Save a title and author or an ISBN. The book appears immediately. Bookshelf searches for missing details in the background and retries when the device comes back online. You can also choose **More → Find missing details**. Keep the app open for the lookup. A designed jacket shows the title and author while the image is unavailable. The author line reads “Unknown author” if neither the user nor the catalog supplied one.
+
+Page counts appear under the books. The app includes [catalog counts for 32 starter editions](PAGE-SOURCES.md). An ≈ marks a work-level median from Open Library. Counts can vary by edition. Where a reliable number is unavailable, you’ll see “Pages unknown”. Use **Edit book** to change the title, author, ISBN, page count, current position, genres, shelf, finish date and cover. Clear the total and save to look it up again. Correcting your position here does not log a reading session. Choose **Save progress** to log pages.
+
+Bookshelf sends the ISBN or title and author to [Open Library](https://openlibrary.org/dev/docs/api/search) for missing metadata. If you enter a restricted browser key under **More → Google Books**, it checks [Google Books](https://developers.google.com/books/docs/v1/using) first. The key stays in browser storage and is used in requests to Google. Backups exclude the key. No key is needed for Open Library.
+
+Published artwork loads from publisher, bookseller and catalog image servers. Image requests use the artwork URL, ISBN or catalog identifier. The app caches loaded covers when browser storage permits. Backups preserve uploaded images and edition choices. Online artwork downloads again when restoring on another device. Choose **Use designed cover** to keep the generated jacket. The title-only match for *20 Great Indians* may differ from the Prashant edition. *Love Letters & Secret Diaries of Saint Dracula* has no confirmed cover in the starter catalog.
+
+## Reading
+
+- Select a cover, then drag the book or adjust the rotation slider. Use Edit book for details, cover, genres and finish date.
+- Record the current page and optionally the minutes read, or start the timer and return using the timer banner. The timer measures elapsed wall time, including time away. Stop and log to record a session.
+- Page totals count forward movement. Moving a marker back does not erase earlier sessions. A bookmark saves the entered page and note separately from progress.
+- Saving the last page marks the book finished. The annual challenge counts books currently finished with a finish date this year. Set dates for previously finished books in Edit book.
+- Four and five star ratings and favorites influence the suggestions in Insights. Reviews are private. There is no external account or synchronization.
+
+## Maintenance
+
+Run `node test.cjs` and `node house-test.cjs` for library, geometry, interaction and access-flow simulations. The house test uses the bundled Three.js 0.183.2 engine with a mock GPU renderer. See [Three.js license](THREE-LICENSE.txt). Change the cache version in sw.js with each release to refresh the offline files. Close all open app tabs after an update.

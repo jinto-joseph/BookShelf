@@ -1,0 +1,204 @@
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const {webcrypto:crypto}=require('node:crypto');
+const nodes={},events={};
+function mock(s){
+  if(s==='dialog[open]')return Object.values(nodes).find(el=>el.open===true)||null;
+  return nodes[s]??={
+    clientWidth:1200,clientHeight:680,style:{setProperty(){}},classList:{add(){},remove(){}},dataset:{},value:'',hidden:false,
+    children:[{},{}],querySelector:mock,querySelectorAll(){return []},setAttribute(){},showModal(){this.open=true;},close(){this.open=false;},
+    replaceChildren(){this.innerHTML='';},append(){},focus(){},addEventListener(){},getBoundingClientRect(){return {left:0,top:0,width:this.clientWidth,height:this.clientHeight};},
+    setPointerCapture(){},hasPointerCapture(){return true;},
+    getContext(){return {fillRect(){},strokeRect(){},beginPath(){},arc(){},fill(){},measureText(t){return {width:t.length*13}},fillText(){},drawImage(){}}}
+  };
+}
+const document={body:mock('body'),documentElement:mock('html'),getElementById:mock,querySelector:mock,querySelectorAll:()=>[],createElement:s=>mock(s+Math.random()),addEventListener(){}};
+const window={crypto,scrollTo(){},addEventListener:(k,cb)=>events[k]=cb};
+let frame,scene,cam,time=0;
+const context=vm.createContext({
+  window,document,crypto,TextEncoder,URLSearchParams,assert,console,Image:class{set src(v){this.onerror?.();}},navigator:{onLine:false,maxTouchPoints:process.env.TOUCH_TEST?5:0,userAgent:process.env.TOUCH_TEST||'desktop'},devicePixelRatio:1,
+  localStorage:{getItem:()=>null,setItem(){}},setInterval(){},setTimeout(){},clearTimeout(){},requestAnimationFrame:f=>frame=f,
+  ResizeObserver:class{observe(){} disconnect(){}},alert:msg=>{throw Error(msg)}
+});
+const run=src=>vm.runInContext(src,context);
+const file=name=>fs.readFileSync(name,'utf8');
+const tick=()=>frame(time+=16);
+for(const [,name] of file('index.html').matchAll(/<script src="([^"]+)"/g)){
+  run(file(name));
+  if(name==='three.min.js'){
+    // Keep Three.js scene graph, camera, geometry and raycasting. Mock only the GPU.
+    context.THREE={...context.THREE,WebGLRenderer:class{
+      shadowMap={};setSize(){}setPixelRatio(){}
+      render(s,c){scene=s;cam=c;s.updateMatrixWorld(true);}
+    }};
+  }
+}
+assert(run('world'));
+const T=context.THREE;
+function inspect(id){
+  tick();
+  const actions=new Set();let count=0;
+  scene.traverse(o=>{
+    if(!o.isInstancedMesh)return;
+    count+=o.count;
+    o.userData.actions.forEach(a=>actions.add(a));
+    for(let n=0;n<o.count;n++){
+      const m=new T.Matrix4();
+      o.getMatrixAt(n,m);
+      assert(m.elements.every(Number.isFinite));
+    }
+  });
+  assert(count>90,id);
+
+  console.log(id,count,'static pieces');
+  return actions;
+}
+(async()=>{
+  assert.equal(run('state'),undefined);
+  assert(!window.libraryReady);
+  assert(inspect('outside').has('enter'));
+  const pad=mock('#pad');
+  assert.equal(pad.hidden,!process.env.TOUCH_TEST);
+  const surface=mock('#world');
+  const touch=(pointerId,clientX)=>({pointerId,clientX,clientY:230});
+  const initialWidth=cam.right-cam.left;
+  surface.onpointerdown(touch(1,300));surface.onpointerdown(touch(2,400));
+  surface.onpointermove(touch(2,500));surface.onpointerup(touch(2,500));surface.onpointerup(touch(1,300));
+  tick();assert.equal(cam.right-cam.left,initialWidth/2);
+  const originalCamera=cam.position.clone();
+  const startX=run('world.position.x');
+  pad.onpointerdown({target:{dataset:{key:'ArrowRight'}},pointerId:8,preventDefault(){}});
+  for(let i=0;i<6;i++)tick();
+  pad.onpointercancel({pointerId:8});
+  const endX=run('world.position.x');tick();
+  assert(endX>startX);assert.equal(run('world.position.x'),endX);
+  assert(cam.position.x>originalCamera.x);
+  run('world.lens(0,0,true)');
+  run("activate('flowers');activate('use')");tick();
+  assert.equal(run('world.item'),'flowers');
+  run("world.drop();world.cycle()");
+  events.keydown({code:'KeyF',preventDefault(){}});
+  assert(run('world.focus'));
+  events.keydown({code:'KeyC',preventDefault(){}});
+  assert(mock('#panel').innerHTML.includes('Choose your character'));
+  run('dismiss()');
+  run("activate('lights')");assert.equal(run('world.lights'),false);
+  run("activate('lights')");assert.equal(run('world.lights'),true);
+  run("activate('enter')");
+  const doors=inspect('hall');
+  assert.equal(run('world.item'),undefined);
+  run("activate('plant');activate('use');choosePlayer(1);");tick();
+  assert.equal(run('world.item'),'plant');
+  assert.equal(run('player'),1);
+  run("world.approach('chair0')");
+  for(let i=0;i<150;i++)tick();
+  assert.equal(run('world.focus'),'stand');
+  run("activate('interact')");tick();assert.notEqual(run('world.focus'),'stand');
+  for(const door of ['music','library','family','tech'])assert(doors.has(door));
+  run("world.approach('library')");
+  for(let i=0;i<120;i++)tick();
+  assert.equal(mock('#panel').open,true);
+  assert(!window.libraryReady);
+  assert.equal(run('state'),undefined);
+  assert(!await run("correctPassword('incorrect')"));
+  mock('#secret').isConnected=true;
+  mock('#secret').value='incorrect';
+  await mock('#gate').onsubmit({preventDefault(){},submitter:{id:'enroll'}});
+  assert(mock('#lockNotice').textContent.includes('Incorrect'));
+  assert(!window.libraryReady);
+  const password=process.env.LIBRARY_TEST_PASSWORD;
+  if(password){
+    context.testPassword=password;
+    assert(await run('correctPassword(testPassword)'));
+    mock('#secret').value=password;
+    await mock('#gate').onsubmit({preventDefault(){},submitter:{id:'enroll'}});
+    assert(mock('#panel').innerHTML.includes('Registered faces'));
+    assert(!window.libraryReady);
+    run('openGate()');
+  }
+  assert.equal(run('faceDistance(Array(128).fill(.2),Array(128).fill(.2))'),0);
+  assert(run('faceDistance(Array(128).fill(.3),Array(128).fill(.2))>.45'));
+  assert(run('faceDistance([],[])')===Infinity);
+  await run('enterLibrary()');
+  assert.equal(run('roomId'),'library');
+  const actions=inspect('library');
+  assert(actions.has('rack0')&&actions.has('ebooks'));
+  assert([...actions].some(a=>a?.startsWith('book')));
+  assert.equal(run('genreRacks().length>3'),true);
+  let target;
+  scene.traverse(o=>{if(o.material?.map&&o.userData.action?.startsWith('book'))target=o;});
+  assert(target);
+  const screen=target.getWorldPosition(new T.Vector3()).project(cam);
+  const ev={clientX:(1+screen.x)*600,clientY:(1-screen.y)*340,pointerId:3};
+  mock('#world').onpointerdown(ev);
+  mock('#world').onpointerup(ev);
+  for(let i=0;i<160;i++)tick();
+  assert.equal(run('world.item'),target.userData.action);
+  assert.equal(target.visible,false);
+  assert.equal(mock('#inventory').hidden,false);
+  const prevZ=run('world.position.z');
+  const press=code=>events.keydown({code,preventDefault(){}});
+  press('ArrowDown');
+  for(let i=0;i<12;i++)tick();
+  events.keyup({code:'ArrowDown'});tick();
+  assert(run('world.position.z')>prevZ);
+  press('KeyR');
+  assert(mock('#panel').open);
+  assert(mock('#panel').innerHTML.includes('turnCover'));
+  for(let i=0;i<40;i++)tick();
+  assert(run('world.reading'));
+  assert.equal(mock('#use').textContent,'Read');
+  mock('#nextLeaf').onclick();
+  assert(mock('#leaves').innerHTML.includes('Reading log'));
+  mock('#prevLeaf').onclick();assert(mock('#leaves').innerHTML.includes('Reading marker'));
+  // Exercise the attachment and reader path with a device-local text blob.
+  context.URL=URL;
+  run('const originalStore=ebookStore;let savedCopy;ebookStore=async(mode,op)=>op({add(item){savedCopy=item;return 1;}})');
+  const attachment=mock('#attachment');
+  mock('#readFile').isConnected=true;
+  attachment.files=[new File(['My own manuscript'],'personal.txt',{type:'text/plain'})];
+  await attachment.onchange();
+  assert.equal(run('savedCopy.name'),'personal.txt');
+  await mock('#readFile').onclick();
+  assert.equal(mock('pre').textContent,'My own manuscript');
+  run("ebookStore=originalStore;$('#deskBack').onclick();dismiss()");
+  press('KeyQ');
+  for(let i=0;i<150;i++)tick();
+  assert.equal(run('world.item'),undefined);
+  assert.equal(target.visible,true);
+  assert(mock('#inventory').hidden);
+  mock('#world').onpointerdown(ev);
+  mock('#world').onpointerup(ev);
+  for(let i=0;i<150;i++)tick();
+  run("activate('details')");
+  assert(mock('dialog').open);
+  assert.equal('book'+run('currentDetail.index'),target.userData.action);
+  run("dialog.close();activate('rack0')");
+  assert(!mock('#shelvesUI').hidden);
+  assert(mock('main').innerHTML.includes('class="book"'));
+  run("$('#toRacks').onclick()");
+  run("detail(state.books[0]);$('#expandBook').onclick()");
+  assert(mock('#viewer').open);
+  run("$('#plus').onclick()");
+  assert.equal(mock('output').textContent,'122%');
+  run("$('#endView').onclick();dialog.close();showRoom('music')");
+  assert(!window.libraryReady);
+  assert.equal(mock('main').innerHTML,'');
+  assert(inspect('music').has('piano'));
+  run("activate('record3');activate('use')");tick();
+  assert(mock('#panel').innerHTML.includes('Record player'));
+  mock('#player').pause=()=>{};context.URL=URL;
+  run("showRoom('family')");
+  assert(inspect('family').has('notes'));
+  run("activate('album');activate('use')");
+  assert(mock('#panel').innerHTML.includes('Family journal'));
+  run("showRoom('tech')");
+  assert(inspect('tech').has('code'));
+  run("activate('robot');activate('use')");
+  assert(mock('#panel').innerHTML.includes('Study board'));
+  run("dismiss();showRoom('library')");
+  assert(!window.libraryReady);
+  assert(mock('#panel').open);
+  console.log('Passed room transitions, movement, carrying, journal, props, zoom and relocking simulations.');
+})().catch(err=>{console.error(err);process.exitCode=1;});
